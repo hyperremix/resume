@@ -26,6 +26,11 @@
       "productOwner": "product owner",
       "manager": "manager"
     },
+    "board": {
+      "loose": "these come off, try one",
+      "hold": "hold one to move it",
+      "tidyUp": "tidy up"
+    },
     "experienceHeader": "Experience",
     "topSkillsHeader": "Top skills",
     "allSkillsHeader": "Everything I have worked with",

@@ -1,4 +1,5 @@
 import { Accordion, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { experiences as allExperiences } from '@/experience';
 import { TExperience } from '@/experience/TExperience';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -18,6 +19,15 @@ type Props = {
   experiences: TExperience[];
   nested?: boolean;
 };
+
+// Counting the entries marked the same way gives each of them its own drawing: a circle,
+// or an underline and an arrow
+const entries = allExperiences.flatMap((experience) => [
+  experience,
+  ...(experience.subExperiences ?? []),
+]);
+const circled = entries.filter(({ note }) => note.on === 'duration');
+const underlined = entries.filter(({ note }) => note.on !== 'duration');
 
 export const ExperienceList = ({ experiences, nested = false }: Props) => {
   const [open, setOpen] = useState<string[]>([]);
@@ -96,8 +106,17 @@ const ExperienceItem = ({
     itemRef.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   };
 
-  const underlined = (part: typeof note.on, children: ReactNode) =>
-    note.on === part ? <Underline inked={inked}>{children}</Underline> : children;
+  const isCircled = note.on === 'duration';
+  const variant = (isCircled ? circled : underlined).indexOf(experience);
+  // The first underline is taken by the headline
+  const underline = (part: typeof note.on, children: ReactNode) =>
+    note.on === part ? (
+      <Underline inked={inked} variant={variant + 1}>
+        {children}
+      </Underline>
+    ) : (
+      children
+    );
 
   const heading = (
     <span className="flex min-w-0 flex-1 items-center gap-3">
@@ -111,14 +130,14 @@ const ExperienceItem = ({
             nested ? 'text-lg' : 'text-xl sm:text-2xl',
           )}
         >
-          {underlined('title', t(title))}
+          {underline('title', t(title))}
           <span className="relative">
             <Tick inked={matches} className="absolute bottom-0 left-2 text-[1.15em]" />
           </span>
         </span>
         {roles && (
           <span className="mt-1 block font-sans text-sm text-muted">
-            {underlined('role', roles.map((role) => t(role.title)).join(', '))}
+            {underline('role', roles.map((role) => t(role.title)).join(', '))}
           </span>
         )}
       </span>
@@ -130,12 +149,13 @@ const ExperienceItem = ({
       ref={itemRef}
       value={slug}
       id={slug}
-      className={cn('relative isolate scroll-mt-20', nested && 'last:border-b-0')}
+      className={cn('relative scroll-mt-20', nested && 'last:border-b-0')}
     >
+      {/* Over the row, not behind it, or the paper covering an unfinished underline would show */}
       {landed && (
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 -inset-x-3 -z-10 rounded-[3px] bg-accent-soft"
+          className="pointer-events-none absolute inset-y-0 -inset-x-3 rounded-[3px] bg-accent/10"
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 1.2, delay: 0.4 }}
@@ -155,9 +175,9 @@ const ExperienceItem = ({
           <MonthRange from={from} to={to} />
           <span className="md:hidden">, </span>
           <span className="md:mt-1 md:block">
-            {note.on === 'duration' ? (
-              <span className="max-md:ml-2">
-                <Circle inked={inked}>
+            {isCircled ? (
+              <span className="max-md:ml-3.5">
+                <Circle inked={inked} variant={variant}>
                   <Duration from={from} to={to} />
                 </Circle>
               </span>
@@ -182,18 +202,18 @@ const ExperienceItem = ({
         {/* In the margin where there is one, under the title where there is not */}
         <p className="mt-2 flex items-start gap-2 pl-12 md:mt-0 md:pl-0">
           {/* A circled date is on the far side of the row, too far for an arrow */}
-          {note.on !== 'duration' && (
+          {!isCircled && (
             <Arrow
               inked={inked}
               at={at(0.4)}
-              variant={index}
+              variant={variant}
               className="max-lg:w-10 max-md:rotate-[38deg]"
             />
           )}
           <Handwriting
             lines={t(note.text).split('\n')}
             inked={inked}
-            at={at(note.on === 'duration' ? 0.6 : 0.8)}
+            at={at(isCircled ? 0.6 : 0.8)}
             className={cn(
               'max-lg:text-[1.05rem]',
               index % 2 ? 'rotate-[-1.5deg]' : 'rotate-[-3deg]',

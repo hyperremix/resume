@@ -26,6 +26,11 @@
       "productOwner": "Product Owner",
       "manager": "Manager"
     },
+    "board": {
+      "loose": "die gehen ab, probier mal",
+      "hold": "halten und ziehen",
+      "tidyUp": "aufräumen"
+    },
     "experienceHeader": "Erfahrung",
     "topSkillsHeader": "Kernkompetenzen",
     "allSkillsHeader": "Alles, womit ich gearbeitet habe",
