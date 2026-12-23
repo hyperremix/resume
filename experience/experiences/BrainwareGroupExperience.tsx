@@ -6,6 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const BrainwareGroupExperience: TExperience = {
   slug: 'brainwaregroup',
   title: translations.experience.title.brainware,
+  note: { text: translations.experience.note.brainware, on: 'title' },
   from: '2014-09-01',
   to: '2016-04-01',
   icon: <BrainwareGroup />,

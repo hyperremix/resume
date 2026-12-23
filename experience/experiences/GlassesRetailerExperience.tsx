@@ -6,6 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const GlassesRetailerExperience: TExperience = {
   slug: 'glasses-retailer',
   title: translations.experience.title.glassesRetailer,
+  note: { text: translations.experience.note.glassesRetailer, on: 'title' },
   from: '2016-04-01',
   to: '2018-07-01',
   icon: <Glasses />,

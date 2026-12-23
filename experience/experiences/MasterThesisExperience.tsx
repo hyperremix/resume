@@ -6,6 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const MasterThesisExperience: TExperience = {
   slug: 'master-thesis',
   title: translations.experience.title.axis,
+  note: { text: translations.experience.note.axis, on: 'title' },
   from: '2014-01-01',
   to: '2014-07-01',
   icon: <Axis />,

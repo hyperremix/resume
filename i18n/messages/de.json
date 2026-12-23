@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Ich habe die meisten Jobs in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
+  "headline": "Ich habe <mark>die meisten Jobs</mark> in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
   "role": "Software-Generalist, Head of Engineering bei Tchibo",
   "elevatorPitch": "Seit 2012 entwickle ich beruflich Software: als Entwickler, Architekt, Tech Lead, Product Owner und Engineering Manager, die meiste Zeit als Berater bei Netlight. Heute führe ich Engineering-Teams bei Tchibo und helfe dabei, KI in die Arbeit aller Engineering-Teams dort zu bringen. Am besten arbeite ich in schnellen Teams mit klaren Prioritäten, und was ich lerne, gebe ich weiter, wo ich kann.",
   "profilePictureAriaLabel": "Porträt von Fredrik Pettersson",
@@ -18,6 +18,14 @@
     "print": "Druckversion"
   },
   "home": {
+    "me": "ich",
+    "jobs": {
+      "developer": "Entwickler",
+      "architect": "Architekt",
+      "techLead": "Tech Lead",
+      "productOwner": "Product Owner",
+      "manager": "Manager"
+    },
     "experienceHeader": "Erfahrung",
     "topSkillsHeader": "Kernkompetenzen",
     "allSkillsHeader": "Alles, womit ich gearbeitet habe",
@@ -95,6 +103,22 @@
       "rideSharing": "Mandantenfähigkeit im Benutzermodul für Registrierung, Anmeldung und Profilverwaltung, ausgeliefert in ein laufendes System.",
       "netlight": "Berater für Kunden, Mentor für Kollegen und Treiber der digitalen Transformation, unabhängig von Technologie, Teamzusammensetzung oder Unternehmensgröße.",
       "tchibo": "Führung der Webshop-Engineers, Steuerung der technischen Initiativen, die die Plattform skalierbar und zuverlässig halten, und Mitarbeit an der KI-Transformation im gesamten Engineering."
+    },
+    "note": {
+      "axis": "siehe Luftfahrt MRO,\nvier Jahre später",
+      "university": "zuerst kam Java",
+      "CDON2012": "hier ging alles los",
+      "CDON2013": "zurück für einen\nzweiten Sommer",
+      "brainware": "tschüss SourceSafe,\nhallo Git",
+      "glassesRetailer": "am Ende bis zu\n80 % schneller",
+      "mro": "hier hat sich meine\nGo-Arbeit gelohnt",
+      "gambling": "Licht angemacht,\nFehler gefunden",
+      "agTech": "angefangen mit\neinem leeren Repo",
+      "iotSuite": "Millionen Sensoren,\nalle gesprächig",
+      "parentalLeave": "Bereitschaft,\nauch nachts",
+      "rideSharing": "Teile getauscht,\nwährend es lief",
+      "netlight": "ein Arbeitgeber,\nsechs Kunden",
+      "tchibo": "drei Teams, dazu KI\nfürs ganze Engineering"
     },
     "companyDescription": {
       "axis": "Axis Communications ist ein schwedischer Hersteller von Netzwerkkameras für physische Sicherheit und Videoüberwachung. Das Unternehmen ist Marktführer in diesem Bereich und in mehreren Marktsegmenten aktiv.",

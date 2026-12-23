@@ -13,6 +13,7 @@ import { RideSharingExperience } from './RideSharingExperience';
 export const NetlightExperience: TExperience = {
   slug: 'netlight',
   title: translations.experience.title.netlight,
+  note: { text: translations.experience.note.netlight, on: 'duration' },
   from: '2016-04-01',
   to: '2025-05-01',
   icon: <Netlight />,

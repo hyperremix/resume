@@ -1,34 +1,23 @@
 import { Accordion, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { experiences as allExperiences, getMonthsBetween } from '@/experience';
 import { TExperience } from '@/experience/TExperience';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
 import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { Link, useLocation } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { AnimatePresence, motion, useInView } from 'motion/react';
+import { ReactNode, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocale, useTranslations } from 'use-intl';
 import { ExperienceBody } from './experience-body';
 import { experienceUsesSkill, useHighlight } from './highlight';
+import { Arrow, Circle, Handwriting, Tick, Underline } from './pen';
 import { Duration, MonthRange } from './period';
+import { useStill } from './use-still';
 
 type Props = {
   experiences: TExperience[];
   nested?: boolean;
 };
-
-// Each row carries a miniature of the whole career: the track runs from the first entry to today,
-// the filled part sits where that position falls on it
-const careerStart = allExperiences
-  .flatMap((experience) => [experience, ...(experience.subExperiences ?? [])])
-  .map((experience) => experience.from)
-  .sort()[0];
-const careerMonths = getMonthsBetween(careerStart);
-const careerSpan = ({ from, to }: TExperience) => ({
-  left: `${(getMonthsBetween(careerStart, from) / careerMonths) * 100}%`,
-  width: `${(getMonthsBetween(from, to) / careerMonths) * 100}%`,
-});
 
 export const ExperienceList = ({ experiences, nested = false }: Props) => {
   const [open, setOpen] = useState<string[]>([]);
@@ -38,14 +27,15 @@ export const ExperienceList = ({ experiences, nested = false }: Props) => {
       type="multiple"
       value={open}
       onValueChange={setOpen}
-      className={cn(
-        nested ? 'mt-4 border-l border-rule pl-5 sm:ml-12 sm:pl-6' : 'border-t border-rule',
-      )}
+      className={
+        nested ? 'mt-6 border-l border-rule pl-5 sm:pl-6 lg:ml-40' : 'border-t border-rule'
+      }
     >
-      {experiences.map((experience) => (
+      {experiences.map((experience, index) => (
         <ExperienceItem
           key={experience.slug}
           experience={experience}
+          index={index}
           nested={nested}
           open={open.includes(experience.slug)}
         />
@@ -67,10 +57,12 @@ const useIsClient = () =>
 
 const ExperienceItem = ({
   experience,
+  index,
   nested,
   open,
 }: {
   experience: TExperience;
+  index: number;
   nested: boolean;
   open: boolean;
 }) => {
@@ -78,44 +70,55 @@ const ExperienceItem = ({
   const locale = useLocale();
   const { hash } = useLocation();
   const isClient = useIsClient();
-  const reduceMotion = useReducedMotion();
   const { activeSkill, hoverExperience } = useHighlight();
   const itemRef = useRef<HTMLDivElement>(null);
-  const { slug, title, icon, roles, from, to, projectDescription, subExperiences } = experience;
+  const entryRef = useRef<HTMLDivElement>(null);
+  const still = useStill();
+  // Ink stays: once a note has been written it is not taken back
+  const reached = useInView(entryRef, { once: true, margin: '0px 0px -26% 0px' });
+  const inked = reached || still;
+  const at = (seconds: number) => (still ? 0 : seconds);
+
+  const { slug, title, note, icon, roles, from, to, projectDescription, subExperiences } =
+    experience;
   const expandable = hasDetails(experience);
   // Arrived here through a deep link, for example the back link on the experience's own page
   const landed = isClient && hash === slug;
-  const dimmed = activeSkill !== null && !experienceUsesSkill(experience, activeSkill);
-  const dimClass = cn('transition-opacity duration-300', dimmed && 'opacity-35');
+  const matches = activeSkill !== null && experienceUsesSkill(experience, activeSkill);
+  const dimClass = cn(
+    'transition-opacity duration-300',
+    activeSkill !== null && !matches && 'opacity-35',
+  );
 
   // Once the content has grown, make sure it is actually on screen
   const revealOpened = () => {
     if (!open) return;
-    itemRef.current?.scrollIntoView({
-      block: 'nearest',
-      behavior: reduceMotion ? 'auto' : 'smooth',
-    });
+    itemRef.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
   };
+
+  const underlined = (part: typeof note.on, children: ReactNode) =>
+    note.on === part ? <Underline inked={inked}>{children}</Underline> : children;
 
   const heading = (
     <span className="flex min-w-0 flex-1 items-center gap-3">
-      {icon && (
-        <span aria-hidden className="flex size-9 shrink-0 items-center justify-center text-4xl">
-          {icon}
-        </span>
-      )}
+      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center text-4xl">
+        {icon}
+      </span>
       <span className="min-w-0">
         <span
           className={cn(
-            'block font-serif leading-tight group-hover:underline group-hover:decoration-rule group-hover:underline-offset-4',
+            'block font-serif leading-tight',
             nested ? 'text-lg' : 'text-xl sm:text-2xl',
           )}
         >
-          {t(title)}
+          {underlined('title', t(title))}
+          <span className="relative">
+            <Tick inked={matches} className="absolute bottom-0 left-2 text-[1.15em]" />
+          </span>
         </span>
         {roles && (
-          <span className="mt-0.5 block font-sans text-sm text-muted">
-            {roles.map((role) => t(role.title)).join(', ')}
+          <span className="mt-1 block font-sans text-sm text-muted">
+            {underlined('role', roles.map((role) => t(role.title)).join(', '))}
           </span>
         )}
       </span>
@@ -139,88 +142,102 @@ const ExperienceItem = ({
         />
       )}
       <div
-        className={cn('sm:grid sm:grid-cols-[8.5rem_1fr] sm:gap-x-6', nested ? 'py-3.5' : 'py-6')}
+        ref={entryRef}
+        className={cn(
+          'md:grid md:grid-cols-[8.5rem_minmax(0,1fr)_13.5rem] md:gap-x-6 lg:grid-cols-[8.5rem_minmax(0,1fr)_17rem]',
+          nested ? 'py-5' : 'py-7',
+          dimClass,
+        )}
+        onMouseEnter={() => hoverExperience(experience)}
+        onMouseLeave={() => hoverExperience(null)}
       >
-        <p
-          className={cn(
-            'mb-2 font-sans text-sm text-muted tabular-nums sm:mb-0 sm:pt-1.5',
-            dimClass,
-          )}
-        >
+        <p className="mb-2 font-sans text-sm text-muted tabular-nums md:mb-0 md:pt-1.5">
           <MonthRange from={from} to={to} />
-          <span className="sm:hidden">, </span>
-          <span className="sm:mt-0.5 sm:block">
-            <Duration from={from} to={to} />
-          </span>
-          <span aria-hidden className="relative mt-2 block h-[3px] rounded-full bg-rule/50">
-            <span
-              className={cn(
-                'absolute inset-y-0 min-w-[3px] rounded-full',
-                to ? 'bg-muted/70' : 'bg-accent',
-              )}
-              style={careerSpan(experience)}
-            />
+          <span className="md:hidden">, </span>
+          <span className="md:mt-1 md:block">
+            {note.on === 'duration' ? (
+              <span className="max-md:ml-2">
+                <Circle inked={inked}>
+                  <Duration from={from} to={to} />
+                </Circle>
+              </span>
+            ) : (
+              <Duration from={from} to={to} />
+            )}
           </span>
         </p>
-        <div className="min-w-0">
-          <div
-            className={dimClass}
-            onMouseEnter={() => hoverExperience(experience)}
-            onMouseLeave={() => hoverExperience(null)}
+
+        {expandable ? (
+          <AccordionTrigger
+            className="w-full py-0"
+            // The panel is unmounted while closed, so there is nothing for aria-controls to point at
+            {...(!open && { 'aria-controls': undefined })}
           >
-            {expandable ? (
-              <AccordionTrigger
-                className="w-full py-0"
-                // The panel is unmounted while closed, so there is nothing for aria-controls to point at
-                {...(!open && { 'aria-controls': undefined })}
-              >
-                {heading}
-              </AccordionTrigger>
-            ) : (
-              heading
+            {heading}
+          </AccordionTrigger>
+        ) : (
+          <h3>{heading}</h3>
+        )}
+
+        {/* In the margin where there is one, under the title where there is not */}
+        <p className="mt-2 flex items-start gap-2 pl-12 md:mt-0 md:pl-0">
+          {/* A circled date is on the far side of the row, too far for an arrow */}
+          {note.on !== 'duration' && (
+            <Arrow
+              inked={inked}
+              at={at(0.4)}
+              variant={index}
+              className="max-lg:w-10 max-md:rotate-[38deg]"
+            />
+          )}
+          <Handwriting
+            lines={t(note.text).split('\n')}
+            inked={inked}
+            at={at(note.on === 'duration' ? 0.6 : 0.8)}
+            className={cn(
+              'max-lg:text-[1.05rem]',
+              index % 2 ? 'rotate-[-1.5deg]' : 'rotate-[-3deg]',
             )}
-            {/* Icon (2.25rem) plus gap (0.75rem): everything below lines up with the title */}
-            <div className={cn(icon && 'sm:pl-12')}>
-              {/* Employer chapters show their summary up front; nested projects keep it for the expanded view so the list stays scannable */}
-              {projectDescription && !nested && (
-                <p className="mt-3 max-w-prose">{t(projectDescription)}</p>
-              )}
-              {expandable && (
-                <AnimatePresence initial={false}>
-                  {open && (
-                    <AccordionPrimitive.Content forceMount asChild>
-                      <motion.div
-                        className="overflow-hidden"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: 'easeInOut' }}
-                        onAnimationComplete={revealOpened}
-                      >
-                        <div className="pt-5 pb-2">
-                          {projectDescription && nested && (
-                            <p className="mb-6 max-w-prose">{t(projectDescription)}</p>
-                          )}
-                          <ExperienceBody experience={experience} roleHeading="h4" />
-                          <Link
-                            to="/$locale/experiences/$slug"
-                            params={{ locale, slug }}
-                            className="mt-6 inline-flex items-center gap-1 font-sans text-sm text-muted hover:text-ink touch:min-h-11"
-                          >
-                            {t(translations.experience.openPage)}
-                            <ArrowUpRight aria-hidden className="size-4" />
-                          </Link>
-                        </div>
-                      </motion.div>
-                    </AccordionPrimitive.Content>
-                  )}
-                </AnimatePresence>
-              )}
-            </div>
-          </div>
-          {subExperiences && <ExperienceList experiences={subExperiences} nested />}
+          />
+        </p>
+
+        <div className="min-w-0 sm:pl-12 md:col-span-2 md:col-start-2">
+          {/* Employer chapters show their summary up front; nested projects keep it for the expanded view so the list stays scannable */}
+          {projectDescription && !nested && (
+            <p className="mt-3 max-w-prose">{t(projectDescription)}</p>
+          )}
+          <AnimatePresence initial={false}>
+            {expandable && open && (
+              <AccordionPrimitive.Content forceMount asChild>
+                <motion.div
+                  className="overflow-hidden"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: 'easeInOut' }}
+                  onAnimationComplete={revealOpened}
+                >
+                  <div className="pt-5 pb-2">
+                    {projectDescription && nested && (
+                      <p className="mb-6 max-w-prose">{t(projectDescription)}</p>
+                    )}
+                    <ExperienceBody experience={experience} roleHeading="h4" />
+                    <Link
+                      to="/$locale/experiences/$slug"
+                      params={{ locale, slug }}
+                      className="mt-6 inline-flex items-center gap-1 font-sans text-sm text-muted hover:text-ink touch:min-h-11"
+                    >
+                      {t(translations.experience.openPage)}
+                      <ArrowUpRight aria-hidden className="size-4" />
+                    </Link>
+                  </div>
+                </motion.div>
+              </AccordionPrimitive.Content>
+            )}
+          </AnimatePresence>
         </div>
       </div>
+      {subExperiences && <ExperienceList experiences={subExperiences} nested />}
     </AccordionItem>
   );
 };

@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Jag har haft de flesta jobben inom mjukvara. I dag leder jag dem som gör dem.",
+  "headline": "Jag har haft <mark>de flesta jobben</mark> inom mjukvara. I dag leder jag dem som gör dem.",
   "role": "Mjukvarugeneralist, Head of Engineering på Tchibo",
   "elevatorPitch": "Jag har byggt mjukvara professionellt sedan 2012, som utvecklare, arkitekt, tech lead, produktägare och engineering manager, mestadels som konsult på Netlight. I dag leder jag engineering-team på Tchibo och hjälper till att föra in AI i hur alla engineering-team där arbetar. Jag jobbar bäst i snabba team med tydliga prioriteringar, och det jag lär mig för jag vidare när jag kan.",
   "profilePictureAriaLabel": "Porträtt av Fredrik Pettersson",
@@ -18,6 +18,14 @@
     "print": "Utskriftsversion"
   },
   "home": {
+    "me": "jag",
+    "jobs": {
+      "developer": "utvecklare",
+      "architect": "arkitekt",
+      "techLead": "tech lead",
+      "productOwner": "produktägare",
+      "manager": "manager"
+    },
     "experienceHeader": "Erfarenhet",
     "topSkillsHeader": "Kärnkompetenser",
     "allSkillsHeader": "Allt jag har arbetat med",
@@ -95,6 +103,22 @@
       "rideSharing": "Stöd för flera hyresgäster i användarmodulen för registrering, inloggning och profilhantering, levererat i ett system i drift.",
       "netlight": "Konsult för kunder, mentor för kollegor och drivkraft för digital transformation oavsett teknik, teamuppsättning eller företagsstorlek.",
       "tchibo": "Leder webbshoppens ingenjörer, styr de tekniska initiativ som håller plattformen skalbar och tillförlitlig och bidrar till AI-transformationen i hela engineering-organisationen."
+    },
+    "note": {
+      "axis": "se Flygunderhåll MRO,\nfyra år senare",
+      "university": "först kom Java",
+      "CDON2012": "här började allt",
+      "CDON2013": "tillbaka för\nen andra sommar",
+      "brainware": "hej då SourceSafe,\nhej Git",
+      "glassesRetailer": "till slut upp till\n80 % snabbare",
+      "mro": "här lönade sig\nmitt exjobb om Go",
+      "gambling": "tände lampan,\nhittade buggarna",
+      "agTech": "började med\nett tomt repo",
+      "iotSuite": "miljontals sensorer,\nalla pratglada",
+      "parentalLeave": "jour,\näven på natten",
+      "rideSharing": "bytte delar\nmedan det rullade",
+      "netlight": "en arbetsgivare,\nsex kunder",
+      "tchibo": "tre team, plus AI\nför hela engineering"
     },
     "companyDescription": {
       "axis": "Axis Communications är en svensk tillverkare av nätverkskameror för fysisk säkerhet och videoövervakning. Företaget är marknadsledande inom området och verkar i flera marknadssegment.",
