@@ -8,17 +8,17 @@ type Props = {
   jump: boolean;
 };
 
-const fetchFigure = async (): Promise<ArrayBuffer> => {
+const fetchModel = async (file: string): Promise<ArrayBuffer> => {
   for (let wait = 1000; ; wait = Math.min(wait * 2, 30_000)) {
-    const response = await fetch('/figure.glb').catch(() => null);
-    const figure = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
-    if (figure) return figure;
+    const response = await fetch(file).catch(() => null);
+    const model = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
+    if (model) return model;
     await new Promise((resolve) => setTimeout(resolve, wait));
   }
 };
 
-// Fetched once, beside the code of the world, which waits for him: it is never seen without him in it
-let figureFile: Promise<ArrayBuffer> | undefined;
+// Fetched once, beside the code of the world, which waits for them: it is never seen without him in it
+let modelFiles: Promise<[ArrayBuffer, ArrayBuffer]> | undefined;
 
 export const WorldCanvas = ({ at, jump }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -30,11 +30,11 @@ export const WorldCanvas = ({ at, jump }: Props) => {
     let gone = false;
 
     // three.js comes after the text, which can be read without it
-    figureFile ??= fetchFigure();
-    Promise.all([import('./world/stops'), figureFile]).then(async ([{ openWorld }, figure]) => {
+    modelFiles ??= Promise.all([fetchModel('/figure.glb'), fetchModel('/daughter.glb')]);
+    Promise.all([import('./world/stops'), modelFiles]).then(async ([{ openWorld }, models]) => {
       if (gone || !canvas.current || !metre.current) return;
       const [screen, ruler] = [canvas.current, metre.current];
-      const world = await openWorld(screen, figure);
+      const world = await openWorld(screen, ...models);
       if (gone) return world.dispose();
 
       const measure = () => {

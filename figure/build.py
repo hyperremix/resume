@@ -229,7 +229,7 @@ def to_blender(v):
     return Vector((v[0], -v[2], v[1] + SOLE))
 
 
-def rig(person):
+def rig(rest):
     """Every bone points up and is not turned, so that the site can turn them in its own axes."""
     data = bpy.data.armatures.new("bones")
     out = bpy.data.objects.new("bones", data)
@@ -238,7 +238,7 @@ def rig(person):
     bpy.ops.object.mode_set(mode="EDIT")
     for name, (parent, *_) in sk.BONES.items():
         bone = data.edit_bones.new(name)
-        bone.head = to_blender(person.rest[name])
+        bone.head = to_blender(rest[name])
         bone.tail = bone.head + Vector((0, 0, 0.05))
         bone.align_roll(Vector((0, -1, 0)))
         if parent:
@@ -270,13 +270,11 @@ def model(name, mesh, look, bones):
     return out
 
 
-def main():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    person, skull, parts = fredrik()
-    atlas = painted(skull, parts)
+def export(rest, parts, atlas, out):
+    """Writes a figure whose bones are at `rest`."""
     colour, normal, rough = atlas.finished()
     look = material(colour, shrunk(normal, 2), shrunk(rough, 4))
-    bones = rig(person)
+    bones = rig(rest)
 
     models = {}
     for name, (mesh, _, _, belongs) in parts.items():
@@ -289,9 +287,8 @@ def main():
         print("TOP", (whole.verts[:, 1].max() + SOLE).round(3))
     print("ATLAS", round(atlas.grow, 3), "of the asked density,", round(atlas.filled.mean(), 3), "filled")
 
-    out = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else str(OUT)
     bpy.ops.export_scene.gltf(
-        filepath=out,
+        filepath=str(out),
         export_format="GLB",
         export_image_format="WEBP",
         export_image_quality=85,
@@ -301,4 +298,11 @@ def main():
     print("SIZE", Path(out).stat().st_size)
 
 
-main()
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    person, skull, parts = fredrik()
+    export(person.rest, parts, painted(skull, parts), sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else OUT)
+
+
+if __name__ == "__main__":
+    main()

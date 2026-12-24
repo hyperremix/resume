@@ -1,7 +1,7 @@
 import { Group } from 'three';
 import { clamp, Model } from '../kit';
 import { paint } from '../palette';
-import { BOW, DECK, FERRY, SEA, SPACING, STERN } from '../rides';
+import { BOW, DECK, FERRY, FERRY_SIDE, SEA, SPACING, STERN } from '../rides';
 import { cloud } from '../scenery';
 import { StationModel } from '../station';
 
@@ -45,38 +45,46 @@ const ferry = () => {
   m.box(paint.butter, [STERN + BOW - 0.24, 0.05, 1.54], [(BOW - STERN) / 2 - 0.13, 0.27, 0], {
     round: 0.012,
   });
-  m.box(paint.beech, [STERN + 0.7, 0.03, 1.36], [-0.52, DECK - 0.015, 0], { bare: 1, round: 0.01 });
+  m.box(paint.beech, [STERN + BOW - 0.6, 0.03, 1.36], [0.18, DECK - 0.015, 0], {
+    bare: 1,
+    round: 0.01,
+  });
   for (let i = 0; i < 8; i++) m.disc(paint.navy, 0.055, 0.04, [-1.35 + i * 0.42, 0.39, 0.755]);
 
-  // Saloon, bridge and funnel, forward of where he stands
-  m.box(paint.white, [1.5, 0.62, 1.1], [1.35, DECK, 0], { round: 0.05 });
-  m.box(paint.blue, [1.52, 0.07, 1.12], [1.35, DECK + 0.5, 0], { round: 0.02 });
+  // Saloon, bridge and funnel, on the far side so that he can walk past them
+  const far = -0.33;
+  m.box(paint.white, [1.5, 0.62, 0.74], [1.35, DECK, far], { round: 0.05 });
+  m.box(paint.blue, [1.52, 0.07, 0.76], [1.35, DECK + 0.5, far], { round: 0.02 });
   for (let i = 0; i < 4; i++) {
-    m.pane(paint.glass, [0.22, 0.22, 0.03], [0.82 + i * 0.35, DECK + 0.2, 0.55]);
+    m.pane(paint.glass, [0.22, 0.22, 0.03], [0.82 + i * 0.35, DECK + 0.2, far + 0.37]);
   }
-  m.box(paint.white, [0.86, 0.46, 0.86], [1.5, DECK + 0.62, 0], { round: 0.05 });
-  m.pane(paint.glass, [0.72, 0.2, 0.03], [1.5, DECK + 0.78, 0.425]);
-  m.pane(paint.glass, [0.03, 0.2, 0.7], [1.925, DECK + 0.78, 0]);
-  m.turned(paint.red, [0.2, 0.24, 0.62], [0.9, DECK + 0.6, -0.1], { edge: 0.04 });
-  m.turned(paint.butter, [0.225, 0.23, 0.13], [0.9, DECK + 0.84, -0.1], { edge: 0.01 });
-  m.ball(paint.white, 0.15, [0.78, DECK + 1.46, -0.12]);
-  m.ball(paint.white, 0.21, [0.52, DECK + 1.66, -0.12]);
-  m.ball(paint.white, 0.15, [0.22, DECK + 1.84, -0.12]);
-  m.peg(paint.beech, 0.018, [1.62, DECK + 1.05, 0], [1.62, DECK + 1.6, 0]);
+  m.box(paint.white, [0.86, 0.46, 0.6], [1.5, DECK + 0.62, far], { round: 0.05 });
+  m.pane(paint.glass, [0.72, 0.2, 0.03], [1.5, DECK + 0.78, far + 0.295]);
+  m.pane(paint.glass, [0.03, 0.2, 0.46], [1.925, DECK + 0.78, far]);
+  m.turned(paint.red, [0.2, 0.24, 0.62], [0.9, DECK + 0.6, far], { edge: 0.04 });
+  m.turned(paint.butter, [0.225, 0.23, 0.13], [0.9, DECK + 0.84, far], { edge: 0.01 });
+  m.ball(paint.white, 0.15, [0.78, DECK + 1.46, far]);
+  m.ball(paint.white, 0.21, [0.52, DECK + 1.66, far]);
+  m.ball(paint.white, 0.15, [0.22, DECK + 1.84, far]);
+  m.peg(paint.beech, 0.018, [1.62, DECK + 1.05, far], [1.62, DECK + 1.6, far]);
 
-  // Rail and flag
-  for (const z of [-0.66, 0.66]) {
-    for (let i = 0; i < 6; i++) {
+  // Rail and flag. On our side the rail goes on past the saloon.
+  for (const [z, posts] of [
+    [-0.66, 6],
+    [0.66, 10],
+  ]) {
+    const end = -1.57 + (posts - 1) * 0.42;
+    for (let i = 0; i < posts; i++) {
       m.peg(paint.white, 0.014, [-1.62 + i * 0.42, DECK, z], [-1.62 + i * 0.42, DECK + 0.36, z]);
     }
-    m.peg(paint.white, 0.018, [-1.64, DECK + 0.37, z], [0.55, DECK + 0.37, z]);
-    m.peg(paint.white, 0.012, [-1.64, DECK + 0.19, z], [0.55, DECK + 0.19, z]);
+    m.peg(paint.white, 0.018, [-1.64, DECK + 0.37, z], [end, DECK + 0.37, z]);
+    m.peg(paint.white, 0.012, [-1.64, DECK + 0.19, z], [end, DECK + 0.19, z]);
   }
   m.ring(paint.red, 0.12, 0.04, [-0.78, DECK + 0.2, 0.7]);
-  m.peg(paint.beech, 0.018, [-1.66, DECK, 0], [-1.74, DECK + 1.15, 0]);
-  m.box(paint.blue, [0.56, 0.34, 0.025], [-2.02, DECK + 0.76, 0], { round: 0.01 });
-  m.box(paint.butter, [0.56, 0.07, 0.032], [-2.02, DECK + 0.895, 0], { round: 0.006 });
-  m.box(paint.butter, [0.07, 0.34, 0.032], [-1.92, DECK + 0.76, 0], { round: 0.006 });
+  m.peg(paint.beech, 0.018, [-1.66, DECK, far], [-1.74, DECK + 1.15, far]);
+  m.box(paint.blue, [0.56, 0.34, 0.025], [-2.02, DECK + 0.76, far], { round: 0.01 });
+  m.box(paint.butter, [0.56, 0.07, 0.032], [-2.02, DECK + 0.895, far], { round: 0.006 });
+  m.box(paint.butter, [0.07, 0.34, 0.032], [-1.92, DECK + 0.76, far], { round: 0.006 });
   return m;
 };
 
@@ -107,12 +115,12 @@ export const crossing: StationModel = ({ model, glass }) => {
   m.box(paint.stone, [1.9, 0.12, 1.5], [west - 0.95, -0.13, 0], { round: 0.02 });
   m.box(paint.stone, [1.1, 0.12, 1.5], [east + 0.5, -0.13, 0], { round: 0.02 });
   const slope = Math.atan2(DECK, 1);
-  m.box(paint.oak, [1.16, 0.05, 0.7], [west - 0.5, DECK / 2 - 0.03, 0], {
+  m.box(paint.oak, [1.16, 0.05, 0.7], [west - 0.5, DECK / 2 - 0.03, FERRY_SIDE], {
     rotate: [0, 0, slope],
     bare: 1,
     round: 0.012,
   });
-  m.box(paint.oak, [1.16, 0.05, 0.7], [east + 0.5, DECK / 2 - 0.03, 0], {
+  m.box(paint.oak, [1.16, 0.05, 0.7], [east + 0.5, DECK / 2 - 0.03, FERRY_SIDE], {
     rotate: [0, 0, -slope],
     bare: 1,
     round: 0.012,

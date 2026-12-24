@@ -1,7 +1,7 @@
 import { Group, Mesh, MeshStandardMaterial, Shape } from 'three';
-import { clamp, Model } from '../kit';
+import { Model } from '../kit';
 import { paint } from '../palette';
-import { HANDLE, PRAM, SPACING } from '../rides';
+import { HANDLE, PRAM_STATION, pramAt } from '../rides';
 import { bush, pane, roundTree } from '../scenery';
 import { StationModel } from '../station';
 
@@ -27,14 +27,11 @@ const pram = () => {
     scale: [1.25, 0.8, 1],
   });
   const hood = new Shape();
-  hood.absarc(0, 0, 0.42, Math.PI * 0.02, Math.PI * 0.62, false);
+  hood.absarc(0, 0, 0.42, Math.PI * 0.02, Math.PI * 0.52, false);
   hood.lineTo(0, 0);
   m.sawn(paint.blue, hood, 0.52, [0.8, 0.73, 0], { bevel: 0.05 });
-  // Who all this is for: the family hair is already there
-  m.ball(paint.skin, 0.125, [0.62, 0.82, 0]);
-  m.ball(paint.hair, 0.07, [0.6, 0.94, 0], { scale: [1.2, 0.7, 1] });
-  for (const side of [-1, 1]) m.ball(paint.ink, 0.013, [0.52, 0.845, side * 0.045]);
-  m.ball(paint.white, 0.2, [0.86, 0.74, 0], { scale: [1.2, 0.4, 1] });
+  // The blanket of whom all this is for
+  m.ball(paint.white, 0.2, [0.56, 0.69, 0], { scale: [0.75, 0.42, 0.95] });
   // Frame
   for (const side of [-0.2, 0.2]) {
     m.peg(paint.beech, 0.018, [0.46, 0.22, side], [1.02, 0.56, side], { bare: 1 });
@@ -233,10 +230,10 @@ export const park: StationModel = ({ model, glass }) => {
   return {
     object,
     move: (t, turn) => {
-      const along = clamp(t, PRAM[0], PRAM[1]);
-      pushed.position.x = along * SPACING;
-      pushed.rotation.y = t === along ? turn : 0;
-      for (const wheel of wheels) wheel.rotation.z = -(along * SPACING) / 0.2;
+      const { x, y, z, turn: heads } = pramAt(t + PRAM_STATION, turn);
+      pushed.position.set(x, y, z);
+      pushed.rotation.y = heads;
+      for (const wheel of wheels) wheel.rotation.z = -x / 0.2;
       moon.rotation.y = Math.sin(t * 5) * 0.5;
       stars.forEach((mesh, i) => (mesh.rotation.y = t * 6 + i));
     },

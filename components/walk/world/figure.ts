@@ -17,14 +17,22 @@ export type Stride = {
   push: number;
   // 0 is on foot, 1 sits on his bicycle, a stride being one turn of the pedals
   ride: number;
+  // How much higher than under him the road is, some way in front of him
+  slope: (ahead: number) => number;
 };
 
 export type Figure = Awaited<ReturnType<typeof createFigure>>;
+
+// Somebody who may take his hand on that side, in his own axes: where the shoulder is, how far
+// from it the arm goes, and 1 while they hold on to each other
+export type Offered = { shoulder: Vector3; reach: number; weight: number };
 
 // Behind the ankle, where a step begins, and the middle of a closed fist: from the wrist to the
 // fingers and out of the palm
 const HEEL = -0.05;
 const FIST = [0.088, 0.03];
+// From his shoulder to where his hand hangs when somebody holds it
+const HANGS: Triple = [0.1, -0.6, 0.14];
 const MUG = { radius: 0.043, height: 0.1, handle: 0.026 };
 
 // How far the joints of the fingers are closed, and those of the thumb: first to the palm, then
@@ -34,14 +42,16 @@ const HANDS = {
   running: { fingers: [0.9, 1.2, 0.7], thumb: [0.7, 0.3, 0.3] },
   bar: { fingers: [1.05, 1.2, 0.75], thumb: [0.8, 0.65, 0.65] },
   mug: { fingers: [1, 1.45, 0.9], thumb: [0.55, 0.3, 0.3] },
+  held: { fingers: [0.75, 0.8, 0.45], thumb: [0.7, 0.4, 0.4] },
 };
 type Hand = (typeof HANDS)[keyof typeof HANDS];
 
-const X = new Vector3(1, 0, 0);
-const Y = new Vector3(0, 1, 0);
-const Z = new Vector3(0, 0, 1);
-const vector = (...at: Triple) => new Vector3(...at);
-const about = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
+export const X = new Vector3(1, 0, 0);
+export const Y = new Vector3(0, 1, 0);
+export const Z = new Vector3(0, 0, 1);
+export const vector = (...at: Triple) => new Vector3(...at);
+export const about = (axis: Vector3, angle: number) =>
+  new Quaternion().setFromAxisAngle(axis, angle);
 
 // The turn that points x along `along` and y as close to `beside` as it goes
 const frame = (along: Vector3, beside: Vector3) => {
@@ -63,7 +73,7 @@ const lerpHand = (a: Hand, b: Hand, t: number): Hand => ({
 
 // His bones were modelled without a turn of their own, in the axes of this world: he faces x, y is
 // up and his right hand is at z. All turns below are away from that pose and seen from outside.
-const createSkeleton = (model: Object3D) => {
+export const createSkeleton = (model: Object3D) => {
   const bones = new Map<string, Object3D>();
   const rest = new Map<string, Vector3>();
   model.updateMatrixWorld(true);
@@ -141,7 +151,8 @@ const createLimb = (
   };
 };
 
-const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
+// `size` is for legs that are shorter than his
+export const createLeg = (skeleton: Skeleton, side: 1 | -1, size = 1) => {
   const name = (bone: string) => `${bone}${side > 0 ? 'R' : 'L'}`;
   const { turn, spotOf, between } = skeleton;
   const limb = createLimb(
@@ -159,11 +170,11 @@ const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
     ankle * Math.cos(tilt) - at * Math.sin(tilt),
   ];
 
-  return (phase: number, { gait, run, ride }: Stride) => {
+  return (phase: number, { gait, run, ride, slope }: Stride) => {
     // When the bicycle stops, the foot on our side goes down to hold it up
     const down = side > 0 ? 1 - gait : 0;
     const at = ((phase % 1) + 1) % 1;
-    const reach = mix(0.3, 0.43, run);
+    const reach = mix(0.3, 0.43, run) * size;
     const swinging = at > 0.5;
     const q = swinging ? (at - 0.5) * 2 : at * 2;
 
@@ -171,13 +182,13 @@ const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
     const x = swinging
       ? mix(-reach, reach, (1 - Math.cos(Math.PI * q)) / 2)
       : mix(reach, -reach, q);
-    const lift = swinging ? Math.sin(Math.PI * q) * mix(0.05, 0.24, run) : 0;
+    const lift = swinging ? Math.sin(Math.PI * q) * mix(0.05, 0.24, run) * size : 0;
     const tilt = swinging
       ? mix(-0.6, 0.28, q)
       : q < 0.2
         ? mix(0.28, 0, q * 5)
         : -Math.max(0, q - 0.75) * 2.4;
-    const [rolledX, rolledY] = roll(tilt > 0 ? HEEL : ball, tilt);
+    const [rolledX, rolledY] = roll(tilt > 0 ? HEEL * size : ball, tilt);
 
     // The ball of the foot is on the pedal, and the heel comes up behind it
     const [px, py] = crankAt(phase);
@@ -188,12 +199,16 @@ const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
     limb.reach(
       vector(
         mix(
-          mix(side * 0.03, x + rolledX, gait),
+          mix(side * 0.03 * size, x + rolledX, gait),
           mix(px - ball + pedalX, 0.05 + tiptoeX, down),
           ride,
         ),
-        mix(mix(ankle, lift + rolledY, gait), mix(py + 0.012 + pedalY, tiptoeY, down), ride),
-        side * (mix(0.105, 0.09, gait) + down * ride * 0.13),
+        mix(
+          mix(ankle, slope(x) + lift + rolledY, gait),
+          mix(py + 0.012 + pedalY, tiptoeY, down),
+          ride,
+        ),
+        side * (mix(0.105, 0.09, gait) * size + down * ride * 0.13),
       ),
       vector(1, 0, side * mix(0.1, 0.16, ride)),
     );
@@ -207,7 +222,7 @@ const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
   };
 };
 
-const createArm = (skeleton: Skeleton, side: 1 | -1) => {
+export const createArm = (skeleton: Skeleton, side: 1 | -1, size = 1) => {
   const name = (bone: string) => `${bone}${side > 0 ? 'R' : 'L'}`;
   const { turn, turnOf, spotOf, between, bend } = skeleton;
   const limb = createLimb(
@@ -242,8 +257,8 @@ const createArm = (skeleton: Skeleton, side: 1 | -1) => {
   const holding = (at: Vector3, along: Vector3, thumbSide: Vector3) => ({
     wrist: at
       .clone()
-      .addScaledVector(along, -FIST[0])
-      .addScaledVector(palmOf(along, thumbSide), -FIST[1]),
+      .addScaledVector(along, -FIST[0] * size)
+      .addScaledVector(palmOf(along, thumbSide), -FIST[1] * size),
     turn: frame(along, thumbSide).multiply(still),
   });
   const onBar = ([x, y]: readonly [number, number], z: number, slope: number) =>
@@ -253,7 +268,13 @@ const createArm = (skeleton: Skeleton, side: 1 | -1) => {
       vector(0, 0, -side),
     );
 
-  return (phase: number, { gait, run, push, ride }: Stride, cup: number) => {
+  // `taken` is the spot where somebody holds this hand
+  const pose = (
+    phase: number,
+    { gait, run, push, ride }: Stride,
+    cup = 0,
+    taken?: { at: Vector3; weight: number },
+  ) => {
     const shoulder = spotOf(name('upper'));
     const swing = Math.cos(phase * 2 * Math.PI) * gait;
     const angle = 0.02 + swing * mix(0.4, 0.6, run) - run * gait * 0.18;
@@ -283,22 +304,30 @@ const createArm = (skeleton: Skeleton, side: 1 | -1) => {
     wrist.lerp(drinking.wrist, cup);
     elbowOut.lerp(vector(-0.5, -0.8, side * 0.45), cup);
 
+    // The fingers go on where the arm points, up or down
+    const pulled = taken?.at.clone().sub(shoulder).normalize() ?? X;
+    const held =
+      taken && holding(taken.at, pulled, vector(1, 0, 0).addScaledVector(pulled, -pulled.x));
+    if (taken && held) {
+      wrist.lerp(held.wrist, taken.weight);
+      elbowOut.lerp(vector(-0.6, -0.2, side * 0.6), taken.weight);
+    }
+
     limb.reach(wrist, elbowOut);
 
     const hand = turnOf(name('fore')).clone();
     for (const bar of bars) hand.slerp(bar.turn, bar.held);
     hand.slerp(drinking.turn, cup);
+    if (taken && held) hand.slerp(held.turn, taken.weight);
     turn(name('hand'), hand);
     // The forearm turns with the hand, the more the closer to the wrist
     const along = turnOf(name('fore')).clone();
     const wristTurn = twist(along.clone().invert().multiply(hand), forearm);
     turn(name('twist'), along.multiply(new Quaternion().slerp(wristTurn, 0.5)));
 
-    const closed = lerpHand(
-      lerpHand(lerpHand(HANDS.loose, HANDS.running, run * gait), HANDS.bar, Math.max(push, ride)),
-      HANDS.mug,
-      cup,
-    );
+    const empty = lerpHand(HANDS.loose, HANDS.running, run * gait);
+    const busy = lerpHand(lerpHand(empty, HANDS.bar, Math.max(push, ride)), HANDS.mug, cup);
+    const closed = lerpHand(busy, HANDS.held, taken?.weight ?? 0);
     closed.fingers.forEach((angle, joint) => {
       together.forEach((beside, i) => {
         const curl = about(closing, angle);
@@ -310,19 +339,26 @@ const createArm = (skeleton: Skeleton, side: 1 | -1) => {
     });
     return { mug, palm: palmOf(towardsMug, Y) };
   };
+
+  return { pose, reach: upper + lower + FIST[0] * size };
 };
 
-export const createFigure = async (file: ArrayBuffer) => {
+export const loadModel = async (file: ArrayBuffer) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const { scene: model } = await loader.parseAsync(file, '');
-  const root = new Group();
-  root.add(model);
   model.traverse((part) => {
     if (!(part instanceof Mesh)) return;
     part.castShadow = part.receiveShadow = true;
-    // He is always on the screen, and his bones take him out of the box he was modelled in
+    // Always on the screen when it counts, and the bones take the skin out of the box it was modelled in
     part.frustumCulled = false;
   });
+  return model;
+};
+
+export const createFigure = async (file: ArrayBuffer) => {
+  const model = await loadModel(file);
+  const root = new Group();
+  root.add(model);
   const worn = (name: string) => model.getObjectByName(name)!;
 
   const skeleton = createSkeleton(model);
@@ -340,21 +376,52 @@ export const createFigure = async (file: ArrayBuffer) => {
     .build();
   root.add(mug);
 
-  const pose = (stride: Stride, cup: number) => {
-    const { phase, gait, run, ride } = stride;
+  // Which way only his head is turned
+  let glance = new Quaternion();
+
+  // Where both of them can reach, as close as possible to where his hand would hang
+  const meet = (side: 1 | -1, swing: number, { shoulder, reach }: Offered) => {
+    const own = skeleton.spotOf(side > 0 ? 'upperR' : 'upperL');
+    const [ahead, down, out] = HANGS;
+    const at = vector(ahead + swing * 0.06, down, side * out).add(own);
+    const within = (centre: Vector3, far: number) => {
+      const way = at.clone().sub(centre);
+      if (way.length() > far) at.copy(centre).addScaledVector(way.normalize(), far);
+    };
+    for (let i = 0; i < 4; i++) {
+      within(shoulder, reach * 0.98);
+      within(own, rightArm.reach * 0.98);
+    }
+    return at;
+  };
+
+  // `cup` is 1 when he has coffee, `offered` are the hands to hold: on his right and on his left.
+  // Returns where he holds them.
+  const pose = (stride: Stride, cup: number, offered: [Offered, Offered]) => {
+    const { phase, gait, run, ride, slope } = stride;
     const beat = Math.cos(phase * 2 * Math.PI) * gait * (1 - ride);
     // Highest when one leg passes under him, lowest with both feet on the ground
     const bob = -Math.cos(phase * 4 * Math.PI) * mix(0.016, 0.045, run) * gait;
+    // He bends his knees for the foot that is lower down
+    const dip = Math.max(0, -slope(0.3), -slope(-0.3)) * 0.4;
     const lean = -mix(0.03 * gait + 0.16 * run * gait, 0.16 + 0.1 * run, ride);
     skeleton.root.position.set(
       0,
-      mix(hipHeight - 0.004 + bob - mix(0.024, 0.055, run) * gait, SEAT, ride),
+      mix(hipHeight - 0.004 + bob - (mix(0.024, 0.055, run) + dip) * gait, SEAT, ride),
       // His weight goes to the leg he stands on
       Math.sin(phase * 2 * Math.PI) * 0.012 * gait * (1 - ride),
     );
 
     // The hips go with the leg in front, the shoulders with the arm
-    const upright = (yaw: number, tilt: number) => about(Y, yaw).multiply(about(Z, lean * tilt));
+    // For a small hand he bends down a little to that side
+    const [right, left] = offered.map(({ weight }) => weight);
+    const low = offered.map(({ shoulder, reach, weight }) => {
+      return weight * clamp((0.95 - shoulder.y - reach) * 1.2, 0, 0.3);
+    });
+    const upright = (yaw: number, tilt: number) =>
+      about(Y, yaw)
+        .multiply(about(X, (low[0] - low[1]) * (1.1 - tilt * 0.4)))
+        .multiply(about(Z, lean * tilt));
     skeleton.turn('hips', upright(beat * 0.08, 0.6));
     skeleton.turn('spine', upright(beat * 0.01, 0.9));
     skeleton.turn('chest', upright(-beat * mix(0.07, 0.14, run), 1.1));
@@ -364,14 +431,20 @@ export const createFigure = async (file: ArrayBuffer) => {
 
     rightLeg(phase, stride);
     leftLeg(phase + 0.5, stride);
-    rightArm(phase + 0.5, stride, 0);
-    const held = leftArm(phase, stride, cup);
+    const held = [meet(1, -beat, offered[0]), meet(-1, beat, offered[1])] as const;
+    // The coffee is in the hand that nobody holds
+    const other = ramp(left, 0.2, 0.8);
+    const inRight = rightArm.pose(phase + 0.5, stride, cup * other, { at: held[0], weight: right });
+    const inLeft = leftArm.pose(phase, stride, cup * (1 - other), { at: held[1], weight: left });
     skeleton.apply();
+    for (const part of ['neck', 'head']) worn(part).quaternion.multiply(glance);
 
     // Steam-pressed or not, a cup stays level
     mug.visible = cup > 0.5;
-    mug.position.copy(held.mug);
-    mug.rotation.y = Math.atan2(-held.palm.z, held.palm.x);
+    mug.position.lerpVectors(inLeft.mug, inRight.mug, other);
+    const palm = inLeft.palm.lerp(inRight.palm, other);
+    mug.rotation.y = Math.atan2(-palm.z, palm.x);
+    return held;
   };
 
   const dress = (wears: { backpack: boolean; bag: boolean; winter: boolean }) => {
@@ -384,11 +457,10 @@ export const createFigure = async (file: ArrayBuffer) => {
 
   // Turned towards the reader a little when he walks, a little more when he stands
   // On wheels he goes straight along the road, and only his head turns
-  const face = (direction: number, gait: number, wheels: number) => {
+  const face = (direction: number, gait: number, wheels: number, bearing: number) => {
     const open = mix(mix(0.85, 0.42, ramp(gait, 0, 1)), 0, wheels);
-    root.rotation.y = mix(-(Math.PI - open), -open, (direction + 1) / 2);
-    const aside = about(Y, -direction * wheels * 0.25);
-    for (const part of ['neck', 'head']) worn(part).quaternion.multiply(aside);
+    root.rotation.y = mix(-(Math.PI - open), -open, (direction + 1) / 2) + bearing * gait;
+    glance = about(Y, -direction * wheels * 0.25);
   };
 
   return { object: root, pose, dress, face };

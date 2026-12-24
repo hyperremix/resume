@@ -7,6 +7,8 @@ import { StationModel } from '../station';
 
 const LENGTH = [-1.75, 1.95] as const;
 const ROOF = 2.44;
+// The way in, on the reader's side: two doors meet at `split` and slide apart
+const DOORS = { from: -0.72, split: 0.34, to: 0.72, height: 2.26 };
 
 const wheel = () => {
   const m = new Model()
@@ -32,27 +34,47 @@ const windowHole = (x: number, y: number, w: number, h: number) => {
   return hole;
 };
 
-const side = () => {
+const side = (doorway: boolean) => {
   const shape = new Shape();
   const [back, front] = LENGTH;
-  shape.moveTo(back, 0.3);
+  shape.moveTo(back, VAN_FLOOR);
   shape.lineTo(back, ROOF - 0.2);
   shape.quadraticCurveTo(back, ROOF, back + 0.2, ROOF);
   shape.lineTo(front - 1.05, ROOF);
   shape.quadraticCurveTo(front - 0.85, ROOF, front - 0.72, ROOF - 0.2);
   shape.lineTo(front - 0.3, 1.22);
   shape.quadraticCurveTo(front, 1.12, front, 0.86);
-  shape.lineTo(front, 0.3);
+  shape.lineTo(front, VAN_FLOOR);
+  if (doorway) {
+    shape.lineTo(DOORS.to, VAN_FLOOR);
+    shape.lineTo(DOORS.to, DOORS.height);
+    shape.lineTo(DOORS.from, DOORS.height);
+    shape.lineTo(DOORS.from, VAN_FLOOR);
+  }
   shape.closePath();
-  shape.holes.push(windowHole(-1.52, 1.12, 0.86, 1.02), windowHole(-0.52, 1.12, 1.04, 1.02));
+  shape.holes.push(windowHole(-1.52, 1.12, 0.7, 1.02));
+  if (!doorway) shape.holes.push(windowHole(-0.72, 1.12, 1.44, 1.02));
   const cab = new Path();
-  cab.moveTo(0.68, 1.12);
-  cab.lineTo(0.68, ROOF - 0.3);
+  cab.moveTo(0.82, 1.12);
+  cab.lineTo(0.82, ROOF - 0.3);
   cab.lineTo(0.98, ROOF - 0.3);
   cab.lineTo(1.42, 1.12);
   cab.closePath();
   shape.holes.push(cab);
   return shape;
+};
+
+const door = (from: number, to: number) => {
+  const [w, bottom] = [to - from - 0.01, VAN_FLOOR + 0.02];
+  const shape = new Shape();
+  shape.moveTo(0, bottom);
+  shape.lineTo(0, DOORS.height - 0.01);
+  shape.lineTo(w, DOORS.height - 0.01);
+  shape.lineTo(w, bottom);
+  shape.closePath();
+  // Low enough for a small passenger
+  shape.holes.push(windowHole(0.06, 0.68, w - 0.12, DOORS.height - 0.75));
+  return new Model().sawn(paint.white, shape, 0.07, [0.005, 0, 0], { bevel: 0.015 });
 };
 
 // 2024: an electric van that carries on driving while its parts are being swapped
@@ -120,7 +142,9 @@ export const rideSharing: StationModel = ({ model, glass }) => {
   const van = new Group();
   const [back, front] = LENGTH;
   const body = new Model();
-  for (const z of [-0.68, 0.68]) body.sawn(paint.white, side(), 0.09, [0, 0, z], { bevel: 0.03 });
+  for (const z of [-0.68, 0.68]) {
+    body.sawn(paint.white, side(z > 0), 0.09, [0, 0, z], { bevel: 0.03 });
+  }
   body.box(
     paint.white,
     [front - back - 0.95, 0.1, 1.38],
@@ -129,11 +153,11 @@ export const rideSharing: StationModel = ({ model, glass }) => {
       round: 0.045,
     },
   );
-  body.box(paint.navy, [front - back - 0.1, 0.1, 1.34], [(back + front) / 2, VAN_FLOOR - 0.02, 0], {
+  body.box(paint.navy, [front - back - 0.1, 0.1, 1.34], [(back + front) / 2, VAN_FLOOR - 0.1, 0], {
     round: 0.03,
   });
-  body.box(paint.white, [0.08, ROOF - 0.35, 1.38], [back + 0.04, 0.3, 0], { round: 0.03 });
-  body.box(paint.white, [0.09, 0.78, 1.38], [front - 0.03, 0.3, 0], { round: 0.03 });
+  body.box(paint.white, [0.08, ROOF - 0.35, 1.38], [back + 0.04, VAN_FLOOR, 0], { round: 0.03 });
+  body.box(paint.white, [0.09, 0.88, 1.38], [front - 0.03, VAN_FLOOR, 0], { round: 0.03 });
   body.box(paint.white, [0.5, 0.07, 1.34], [front - 0.24, 1.06, 0], {
     rotate: [0, 0, -0.35],
     round: 0.02,
@@ -148,19 +172,36 @@ export const rideSharing: StationModel = ({ model, glass }) => {
   }
   body.box(paint.ink, [0.1, 0.1, 1.4], [front + 0.02, 0.32, 0], { round: 0.04 });
   van.add(body.build(glass));
-  // Panels that change colour on the move, one after the other
+  const doors = [
+    { from: DOORS.from, to: DOORS.split, slides: -1 },
+    { from: DOORS.split, to: DOORS.to, slides: 1 },
+  ].map(({ from, to, slides }) => {
+    const leaf = door(from, to).build();
+    van.add(leaf);
+    return { leaf, from, slides: slides * (to - from) };
+  });
+  // Panels that change colour on the move, one after the other. The one in the middle is on a door.
   const panels = [
-    { x: -1.09, w: 0.86, color: paint.blue, when: -0.02 },
-    { x: 0, w: 1.04, color: paint.butter, when: 0.1 },
-    { x: 1.18, w: 1, color: paint.red, when: 0.22 },
-  ].map(({ x, w, color, when }) => {
+    { on: van, x: -1.18, y: 0.74, z: 0.745, w: 0.8, h: 0.6, color: paint.blue, when: -0.02 },
+    {
+      on: doors[0].leaf,
+      x: 0.53,
+      y: 0.44,
+      z: 0.05,
+      w: 0.94,
+      h: 0.36,
+      color: paint.butter,
+      when: 0.1,
+    },
+    { on: van, x: 1.24, y: 0.74, z: 0.745, w: 0.94, h: 0.6, color: paint.red, when: 0.22 },
+  ].map(({ on, x, y, z, w, h, color, when }) => {
     const panel = new Model()
-      .box(color, [w, 0.6, 0.05], [0, -0.3, 0], { round: 0.022 })
-      .box(paint.white, [0.16, 0.04, 0.03], [w * 0.3, 0.14, 0.03], { round: 0.012 })
+      .box(color, [w, h, 0.05], [0, -h / 2, 0], { round: 0.022 })
+      .box(paint.white, [0.16, 0.04, 0.03], [w * 0.3, h * 0.24, 0.03], { round: 0.012 })
       .build();
-    panel.position.set(x, 0.74, 0.745);
-    van.add(panel);
-    return { panel, when };
+    panel.position.set(x, y, z);
+    on.add(panel);
+    return { panel, y, z, when };
   });
   const wheels = [-1.08, 1.2].flatMap((x) =>
     [-0.66, 0.66].map((z) => {
@@ -180,10 +221,19 @@ export const rideSharing: StationModel = ({ model, glass }) => {
       const driving = clamp(Math.min(along - VAN[0], VAN[1] - along) * 14);
       van.position.y = Math.sin(along * 90) * 0.01 * driving;
       for (const wheel of wheels) wheel.rotation.z = -(along * SPACING) / 0.33;
-      for (const { panel, when } of panels) {
+      const open =
+        ramp(t, VAN[0] - 0.17, VAN[0] - 0.09) -
+        ramp(t, VAN[0] - 0.01, VAN[0] + 0.035) +
+        ramp(t, VAN[1] - 0.025, VAN[1] + 0.015) -
+        ramp(t, VAN[1] + 0.09, VAN[1] + 0.16);
+      for (const { leaf, from, slides } of doors) {
+        // Out of the wall first, then along it
+        leaf.position.set(from + slides * ramp(open, 0.2, 1), 0, 0.69 + 0.16 * ramp(open, 0, 0.3));
+      }
+      for (const { panel, y, z, when } of panels) {
         const on = ramp(t, when, when + 0.07);
-        panel.position.y = 0.74 + (1 - on) * 0.9;
-        panel.position.z = 0.745 + Math.sin(on * Math.PI) * 0.35;
+        panel.position.y = y + (1 - on) * 0.9;
+        panel.position.z = z + Math.sin(on * Math.PI) * 0.35;
         panel.scale.setScalar(Math.max(0.0001, on));
       }
     },

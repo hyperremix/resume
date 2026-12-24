@@ -1,5 +1,5 @@
 #!/bin/sh
-# Fetches the sources, builds Fredrik in Blender and packs him for the site. See README.md.
+# Fetches the sources, builds Fredrik and his daughter in Blender and packs them for the site. See README.md.
 set -e
 cd "$(dirname "$0")"
 mkdir -p sources
@@ -17,4 +17,6 @@ if [ ! -d sources/system ]; then
 fi
 
 blender -b --factory-startup --python-exit-code 1 -P build.py
+blender -b --factory-startup --python-exit-code 1 -P daughter.py
 npx --yes gltfpack@1.3.0 -i sources/figure.glb -o ../public/figure.glb -cc -kn -vp 14 -vt 12 -vn 8
+npx --yes gltfpack@1.3.0 -i sources/daughter.glb -o ../public/daughter.glb -cc -kn -vp 14 -vt 12 -vn 8

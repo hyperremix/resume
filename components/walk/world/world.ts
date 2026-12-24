@@ -21,12 +21,24 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GEAR } from './bicycle';
+import { Daughter } from './daughter';
 import { Figure } from './figure';
 import { clamp, createGlass, mix, Model, ramp, wood } from './kit';
 import { createLens } from './lens';
 import { createLights } from './lights';
 import { paint } from './palette';
-import { FERRY_STATION, isCarried, isCycling, isPushing, lift, SEA, SPACING } from './rides';
+import {
+  aside,
+  bearing,
+  FERRY_STATION,
+  ground,
+  isCarried,
+  isCycling,
+  isPushing,
+  PRAM_STATION,
+  SEA,
+  SPACING,
+} from './rides';
 import { BuiltStation, StationModel } from './station';
 
 const FOV = 24;
@@ -53,6 +65,7 @@ export type Wears = (station: number) => {
 export const createWorld = (
   canvas: HTMLCanvasElement,
   figure: Figure,
+  daughter: Daughter,
   stops: Stop[],
   wears: Wears,
   // The stations between which the string of lamps hangs
@@ -131,7 +144,7 @@ export const createWorld = (
   const lights = createLights(...lamps);
   scene.add(lights.object);
 
-  scene.add(figure.object);
+  scene.add(figure.object, daughter.object);
 
   let layout: Layout = { width: 1, height: 1, scale: 100, x: 0, y: 0 };
   let depth = 18;
@@ -181,11 +194,22 @@ export const createWorld = (
     paintSky();
     place();
     const worn = wears(Math.round(at));
-    figure.object.position.set(at * SPACING, lift(at), 0);
-    lamp.position.set(at * SPACING + 0.9, 2.3, 1.5);
+    const z = aside(at);
+    const height = ground(at, z);
+    figure.object.position.set(at * SPACING, height, z);
+    lamp.position.set(at * SPACING + 0.9, 2.3, z + 1.5);
     figure.dress(worn);
-    figure.pose({ phase, gait, run, push, ride }, worn.cup ? 1 : 0);
-    figure.face(heading, gait, Math.max(push, ride));
+    figure.face(heading, gait, Math.max(push, ride), bearing(at));
+    daughter.object.visible = isNear(PRAM_STATION) || at > PRAM_STATION;
+    daughter.place(figure.object, { at, heading, bearing: bearing(at), gait, run });
+    const step = (Math.sign(heading) * Math.cos(bearing(at))) / SPACING;
+    const slope = (ahead: number) => ground(at + ahead * step, aside(at + ahead * step)) - height;
+    const held = figure.pose(
+      { phase, gait, run, push, ride, slope },
+      worn.cup ? 1 : 0,
+      daughter.offers(figure.object),
+    );
+    daughter.hold(figure.object, held);
     lights.lightUpTo(at * SPACING, dark);
     stops.forEach((_, index) => {
       if (!stations[index] && isNear(index)) build(index);
@@ -205,15 +229,17 @@ export const createWorld = (
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     const moved = (target - at) * SPACING;
+    // Around something it is a longer way than straight ahead
+    const walked = Math.hypot(moved, aside(target) - aside(at));
     at = target;
-    const speed = isCarried(at) ? 0 : Math.abs(moved) / dt;
+    const speed = isCarried(at) ? 0 : walked / dt;
     gait = mix(gait, clamp(speed / 0.9), 1 - Math.exp(-dt * 12));
     run = mix(run, clamp((speed - 6) / 9), 1 - Math.exp(-dt * 8));
     const [pushes, rides] = [isPushing(at), isCycling(at)].map(Number);
     push = mix(push, pushes, 1 - Math.exp(-dt * 14));
     ride = mix(ride, rides, 1 - Math.exp(-dt * 14));
-    if (isCycling(at)) phase += Math.abs(moved) / GEAR;
-    else if (!isCarried(at)) phase += Math.abs(moved) / mix(1.2, 2.2, run);
+    if (isCycling(at)) phase += walked / GEAR;
+    else if (!isCarried(at)) phase += walked / mix(1.2, 2.2, run);
     clock += dt;
     if (Math.abs(moved) > 0.002) direction = Math.sign(moved);
     heading = mix(heading, direction, 1 - Math.exp(-dt * 11));

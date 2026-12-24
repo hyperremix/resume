@@ -102,8 +102,8 @@ def ball(at, size, frame=np.eye(3), rows=14, columns=22):
 class Skull:
     """The bare head, and where things go on it."""
 
-    def __init__(self):
-        look = LOOK
+    def __init__(self, look=LOOK):
+        self.look = look
         (sx, sy), self.half = look["skull"]
         self.centre = np.array([sx, sy - 0.02, 0])
         self.weights = follow("head")(np.zeros((1, 3)))[0]
@@ -116,10 +116,10 @@ class Skull:
 
     def outside(self, p):
         """How far a spot is outside the head."""
-        (sx, sy), size = LOOK["skull"]
-        (jx, jy), jaw, square = LOOK["jaw"]
-        (nx, ny), nose, soft = LOOK["nose"]
-        head = blended(ellipsoid(p, [sx, sy, 0], size), ellipsoid(p, [jx, jy, 0], jaw, square), LOOK["blend"])
+        (sx, sy), size = self.look["skull"]
+        (jx, jy), jaw, square = self.look["jaw"]
+        (nx, ny), nose, soft = self.look["nose"]
+        head = blended(ellipsoid(p, [sx, sy, 0], size), ellipsoid(p, [jx, jy, 0], jaw, square), self.look["blend"])
         return blended(head, ellipsoid(p, [nx, ny, 0], nose), soft)
 
     def edge(self, ways, outside):
@@ -180,10 +180,10 @@ class Skull:
         """How far a spot is inside the hairline, in metres: positive where hair grows."""
         x, y, z = np.atleast_2d(p).T
         z = np.abs(z) / self.half[2]
-        line, temple = LOOK["hairline"]
+        line, temple = self.look["hairline"]
         front = y - line + 0.03 * ease(z, 0.55, 0.95)
         ex, ey, _ = self.ear
-        over_ear = np.hypot((x - ex) / 0.8, y - ey) - LOOK["ear"][2] * 1.12
+        over_ear = np.hypot((x - ex) / 0.8, y - ey) - self.look["ear"][2] * 1.12
         sides = np.minimum(np.minimum(ex + temple - 0.35 * np.clip(ey + 0.03 - y, 0, 1) - x, y - ey + 0.012), over_ear)
         behind = np.minimum(np.minimum(ex - 0.006 - x, y - ey + 0.03 + 0.03 * ease(ex - x, 0.0, 0.07)), over_ear)
         round_off = 0.008
@@ -192,7 +192,7 @@ class Skull:
     def stubble(self, p):
         """From the sideburns along the jaw to the mouth, 0 to 1."""
         x, y, _ = p.T
-        half, low, rise, _ = LOOK["smile"]
+        half, low, rise, _ = self.look["smile"]
         ex, ey, _ = self.ear
         # Down in front of the ear, low over the cheek, up again to the lip
         cheek = np.linspace(0, 1, 101)
@@ -242,18 +242,18 @@ def hairline(skull, aside):
 
 def swept_back(skull):
     """The long hair on top: a few big locks side by side, up from the forehead and back over the crown."""
-    forehead, crown = LOOK["partings"]
-    first, most, last = LOOK["volume"]
+    forehead, crown = skull.look["partings"]
+    first, most, last = skull.look["volume"]
     out = []
     across = np.sin(np.linspace(-np.pi / 2, np.pi / 2, 13))
     ts = np.r_[0, 0.004, 0.015, 0.035, 0.065, 0.1, np.linspace(0.15, 0.9, 13), 0.94, 0.97, 0.99, 1]
-    for k, high in enumerate(LOOK["locks"]):
+    for k, high in enumerate(skull.look["locks"]):
         rows = []
         for t in ts:
             deep = 0.55 * (1 - ease(t, 0.25, 0.95))  # The furrows between the locks run out at the crown
             # Round at both ends, and highest a little behind the forehead
             volume = np.interp(t, [0, 0.1, 0.28, 0.6, 1], [first, 0.6 * first + 0.4 * most, most, (most + last) / 2, last])
-            volume *= high * np.sqrt(1 - (1 - min(t / LOOK["round"], 1)) ** 2) * np.sqrt(1 - max(0, (t - 0.8) / 0.2) ** 2)
+            volume *= high * np.sqrt(1 - (1 - min(t / skull.look["round"], 1)) ** 2) * np.sqrt(1 - max(0, (t - 0.8) / 0.2) ** 2)
             row = []
             for c in across:
                 f = (c + 1) / 2
@@ -262,10 +262,10 @@ def swept_back(skull):
                 end = crown[k] + (crown[k + 1] - crown[k]) * f
                 aside = start + (end - start) * ease(t, -0.2, 1)
                 begin = hairline(skull, start) - 3 + 4 * (1 - bulge)
-                back = begin + (LOOK["crown"] - begin) * t
+                back = begin + (skull.look["crown"] - begin) * t
                 height = volume * (1 - deep + deep * bulge)
                 spot = skull.at(back, aside, height)
-                row.append(spot + [LOOK["lean"] * height * (1 - ease(t, 0, 0.4)), 0, 0])
+                row.append(spot + [skull.look["lean"] * height * (1 - ease(t, 0, 0.4)), 0, 0])
             # The sides go down into the head
             rows.append([under(skull, row[0]), *row, under(skull, row[-1])])
         out.append(grid(rows, lambda i, j: (j, i), skull.weigh).facing(skull.centre))
@@ -280,7 +280,7 @@ def under(skull, spot):
 
 
 def ears(skull):
-    x, y, half = LOOK["ear"]
+    x, y, half = skull.look["ear"]
     out = []
     for side in (-1, 1):
         at = skull.surface.hit([x, y, side * 0.3], [0, 0, -side])[0]
@@ -300,8 +300,8 @@ def ears(skull):
 
 def eyes(skull):
     """Solid and dark; or white, with an iris and a pupil lying on them."""
-    out, (wide, y, w, h) = {}, LOOK["eye"]
-    white = LOOK.get("white", ())
+    out, (wide, y, w, h) = {}, skull.look["eye"]
+    white = skull.look.get("white", ())
     for side in (-1, 1):
         at, normal = skull.front(y, side * wide)
         right = np.cross([0, 1, 0], normal)
@@ -335,7 +335,7 @@ def on_face(skull, points, radius, sides=10):
 
 
 def brows(skull):
-    start, end, y, thick, arch = LOOK["brow"]
+    start, end, y, thick, arch = skull.look["brow"]
     out = []
     for side in (-1, 1):
         u = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, 17))
@@ -345,7 +345,7 @@ def brows(skull):
 
 
 def smile(skull):
-    half, y, rise, thick = LOOK["smile"]
+    half, y, rise, thick = skull.look["smile"]
     return on_face(skull, [(y + rise * k * k, half * k) for k in np.sin(np.linspace(-np.pi / 2, np.pi / 2, 29))], (thick, 0.0))
 
 
