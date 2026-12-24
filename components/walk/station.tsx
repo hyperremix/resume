@@ -67,7 +67,7 @@ export const Station = memo(({ station: { id, experience }, index, at, here, spe
             // In the van he talks through the roof
             id === 'ride-sharing'
               ? 'bottom-[calc(100%-var(--ground)+var(--metre)*2.42)]'
-              : 'bottom-[calc(100%-var(--ground)+var(--metre)*1.82+0.8rem)]',
+              : 'bottom-[calc(100%-var(--ground)+var(--metre)*1.91+0.8rem)]',
             speaks ? 'scale-100 opacity-100' : 'pointer-events-none scale-50 opacity-0',
           )}
         >

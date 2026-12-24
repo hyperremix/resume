@@ -10,7 +10,7 @@ from clothes import Surface, ease, extruded, grid
 from gear import curve, follow, tube
 from mesh import Mesh, joined
 
-VERSION = "A"  # Which of the heads below he gets
+VERSION = "B"  # Which of the heads below he gets
 
 VERSIONS = {
     # Close to the peg dolls: solid dark eyes, a button nose, one line for a smile
@@ -33,6 +33,25 @@ VERSIONS = {
         "lean": 0.3,  # How far it leans forwards over the forehead
         "round": 0.12,  # How round the locks begin there
         "crown": 142,  # Where it ends, in degrees over the head
+    },
+    # A stronger caricature: a big quiff over a broad jaw
+    "B": {
+        "skull": ((0.04, 1.672), (0.138, 0.128, 0.125)),
+        "jaw": ((0.058, 1.568), (0.13, 0.12, 0.15), 2.8),
+        "blend": 0.05,
+        "nose": ((0.198, 1.61), (0.038, 0.028, 0.033), 0.015),
+        "ear": (0.024, 1.624, 0.041),
+        "eye": (0.046, 1.66, 0.0145, 0.0195),
+        "brow": (0.013, 0.084, 1.71, 0.0145, 0.009),
+        "smile": (0.06, 1.556, 0.024, 0.0056),
+        "hairline": (1.756, 0.07),
+        "beanie": (1.746, 1.644),
+        "partings": ((-60, -22, 22, 60), (-50, -6, 32, 54)),
+        "locks": (0.5, 1.0, 0.68),
+        "volume": (0.075, 0.09, 0.008),
+        "lean": 0.55,
+        "round": 0.24,
+        "crown": 142,
     },
 }
 LOOK = VERSIONS[VERSION]
