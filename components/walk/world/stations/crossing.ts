@@ -68,7 +68,7 @@ const ferry = () => {
   m.ball(paint.white, 0.15, [0.22, DECK + 1.84, far]);
   m.peg(paint.beech, 0.018, [1.62, DECK + 1.05, far], [1.62, DECK + 1.6, far]);
 
-  // Rail and flag. On our side the rail goes on past the saloon.
+  // The rail. On our side it goes on past the saloon.
   for (const [z, posts] of [
     [-0.66, 6],
     [0.66, 10],
@@ -81,11 +81,25 @@ const ferry = () => {
     m.peg(paint.white, 0.012, [-1.64, DECK + 0.19, z], [end, DECK + 0.19, z]);
   }
   m.ring(paint.red, 0.12, 0.04, [-0.78, DECK + 0.2, 0.7]);
-  m.peg(paint.beech, 0.018, [-1.66, DECK, far], [-1.74, DECK + 1.15, far]);
-  m.box(paint.blue, [0.56, 0.34, 0.025], [-2.02, DECK + 0.76, far], { round: 0.01 });
-  m.box(paint.butter, [0.56, 0.07, 0.032], [-2.02, DECK + 0.895, far], { round: 0.006 });
-  m.box(paint.butter, [0.07, 0.34, 0.032], [-1.92, DECK + 0.76, far], { round: 0.006 });
   return m;
+};
+
+// A flag on a pole, and the right way round: the pole is on the left
+const flag = (m: Model, country: 'sweden' | 'germany', x: number) => {
+  const [z, top, w, h] = [-1.9, 3, 1, 0.62];
+  m.turned(paint.white, [0.03, 0.045, top], [x, 0, z]);
+  m.ball(paint.butter, 0.055, [x, top + 0.02, z]);
+  const [left, bottom] = [x + 0.04, top - 0.08 - h];
+  const middle = left + w / 2;
+  if (country === 'sweden') {
+    m.box(paint.blue, [w, h, 0.03], [middle, bottom, z], { round: 0.01 });
+    m.box(paint.butter, [w, h / 5, 0.04], [middle, bottom + h * 0.4, z], { round: 0.006 });
+    m.box(paint.butter, [w / 8, h, 0.04], [left + w * 0.375, bottom, z], { round: 0.006 });
+  } else {
+    [paint.butter, paint.red, '#1f1d1d'].forEach((color, i) =>
+      m.box(color, [w, h / 3, 0.03], [middle, bottom + (i * h) / 3, z], { round: 0.006 }),
+    );
+  }
 };
 
 // 2014: by sea from Sweden to Germany
@@ -112,6 +126,8 @@ export const crossing: StationModel = ({ model, glass }) => {
     m.turned(paint.ink, [0.1, 0.08, 0.2], [edge + side * 0.25, 0.04, -1.1], { edge: 0.03 });
     m.turned(paint.ink, [0.1, 0.08, 0.2], [edge + side * 0.25, 0.04, 1.1], { edge: 0.03 });
   }
+  flag(m, 'sweden', west - 0.22);
+  flag(m, 'germany', east + 0.22);
   m.box(paint.stone, [1.9, 0.12, 1.5], [west - 0.95, -0.13, 0], { round: 0.02 });
   m.box(paint.stone, [1.1, 0.12, 1.5], [east + 0.5, -0.13, 0], { round: 0.02 });
   const slope = Math.atan2(DECK, 1);
