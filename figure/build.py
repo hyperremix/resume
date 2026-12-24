@@ -127,7 +127,7 @@ def fredrik():
         "skin": (skin, lambda low: 260 if low[1] < 0.2 else 200, paint.skin, "body"),
         "face": (face, 420, paint.face, "body"),
         "ears": (head.ears(skull), 300, paint.face, "body"),
-        "eyes": (head.eyes(skull), 300, paint.eyes, "body"),
+        **{name: (mesh, 300, getattr(paint, name), "body") for name, mesh in head.eyes(skull).items()},
         "brows": (head.brows(skull), 200, paint.brows, "body"),
         "smile": (head.smile(skull), 200, paint.smile, "body"),
         "sides": (coat, 200, paint.sides, "body"),
@@ -158,7 +158,7 @@ def painted(skull, parts):
     body = {n: m for n, (m, _, _, model) in parts.items() if model == "body"}
     hands = body["skin"].weights[:, [i for i, n in enumerate(sk.NAMES) if n[:4] in ("hand", "fing", "twis", "fore")]].sum(1) > 0.4
     still = body["skin"].only(lambda f: not hands[f].any())
-    drawn = ("eyes", "brows", "smile")
+    drawn = ("eyes", "whites", "iris", "pupil", "light", "brows", "smile")
     without = lambda *names: Surface(joined([m for n, m in {**body, "skin": still}.items() if n not in (*drawn, *names)]))
     alone, around = Surface(body["skin"]), without()
     # What goes into something else must not be dark there, that would show next to it

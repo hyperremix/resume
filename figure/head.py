@@ -10,7 +10,7 @@ from clothes import Surface, ease, extruded, grid
 from gear import curve, follow, tube
 from mesh import Mesh, joined
 
-VERSION = "B"  # Which of the heads below he gets
+VERSION = "C"  # Which of the heads below he gets
 
 VERSIONS = {
     # Close to the peg dolls: solid dark eyes, a button nose, one line for a smile
@@ -52,6 +52,26 @@ VERSIONS = {
         "lean": 0.55,
         "round": 0.24,
         "crown": 142,
+    },
+    # As in an animated film: white eyes with a big blue iris
+    "C": {
+        "skull": ((0.04, 1.636), (0.13, 0.128, 0.119)),
+        "jaw": ((0.066, 1.546), (0.1, 0.095, 0.097), 2.2),
+        "blend": 0.05,
+        "nose": ((0.18, 1.582), (0.028, 0.019, 0.02), 0.014),
+        "ear": (0.03, 1.6, 0.032),
+        "eye": (0.041, 1.618, 0.0215, 0.0168),
+        "white": (0.0158, 0.0098, 0.0034),  # How big the iris, the pupil and the light in it are
+        "brow": (0.018, 0.07, 1.651, 0.0072, 0.005),
+        "smile": (0.034, 1.538, 0.012, 0.0038),
+        "hairline": (1.716, 0.06),
+        "beanie": (1.694, 1.615),
+        "partings": ((-60, -38, -14, 12, 36, 60), (-52, -28, -2, 22, 40, 55)),
+        "locks": (0.55, 0.85, 1.05, 1.0, 0.65),
+        "volume": (0.036, 0.048, 0.008),
+        "lean": 0.45,
+        "round": 0.16,
+        "crown": 144,
     },
 }
 LOOK = VERSIONS[VERSION]
@@ -279,15 +299,29 @@ def ears(skull):
 
 
 def eyes(skull):
-    out, (wide, y, w, h) = [], LOOK["eye"]
+    """Solid and dark; or white, with an iris and a pupil lying on them."""
+    out, (wide, y, w, h) = {}, LOOK["eye"]
+    white = LOOK.get("white", ())
     for side in (-1, 1):
         at, normal = skull.front(y, side * wide)
         right = np.cross([0, 1, 0], normal)
         right /= np.linalg.norm(right)
         frame = np.stack([normal, np.cross(normal, right), right], 1)
-        size = np.array([w * 0.6, h, w])
-        out.append(ball(at - normal * size[0] * 0.4, size, frame, 12, 24))
-    return joined(out)
+        size = np.array([w * (0.4 if white else 0.6), h, w])
+        middle = at - normal * size[0] * 0.4
+        out.setdefault("whites" if white else "eyes", []).append(ball(middle, size, frame, 12, 24))
+        for name, radius, lift in zip(("iris", "pupil", "light"), white, (0.001, 0.0024, 0.0036)):
+            rows, aside = [], np.array([0, 0.0055, -0.005]) if name == "light" else np.zeros(3)
+            for r in np.linspace(0.001, 1, 5) * radius:
+                around = np.linspace(0, 2 * np.pi, 36, endpoint=False)
+                # He looks at whoever is in front of him
+                flat = np.stack([np.zeros(36), r * np.sin(around), r * np.cos(around) + side * 0.002], 1) + aside
+                full = np.linalg.norm(flat / size, axis=1)
+                flat *= np.minimum(1, 0.97 / np.maximum(full, 1e-9))[:, None]
+                flat[:, 0] = size[0] * np.sqrt(1 - ((flat / size) ** 2).sum(1)) + lift
+                rows.append(middle + flat @ frame.T)
+            out.setdefault(name, []).append(grid(rows, lambda i, j: (j, i), skull.weigh, closed=True).facing(skull.centre))
+    return {name: joined(parts) for name, parts in out.items()}
 
 
 def on_face(skull, points, radius, sides=10):

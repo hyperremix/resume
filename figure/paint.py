@@ -86,6 +86,8 @@ def face(t, skull):
 
 
 eyes = flat(INK, 0.1, 0)
+whites, iris = flat(rgb("#f3ece2"), 0.25, 0.3), flat(rgb("#5b8fb0"), 0.25, 0)
+pupil, light = flat(INK, 0.1, 0), flat(rgb("#ffffff"), 0.3, 0)
 brows = flat(BROWS, 0.6, 0.2)
 smile = flat(LINE, 0.5, 0)
 hair = flat(BLOND, 0.5, 0.55)
