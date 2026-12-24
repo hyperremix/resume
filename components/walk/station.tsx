@@ -17,10 +17,10 @@ type Props = {
   at: MotionValue<number>;
   here: boolean;
   speaks: boolean;
-  choosing: boolean;
+  waits: boolean;
 };
 
-export const Station = memo(({ station, index, at, here, speaks, choosing }: Props) => {
+export const Station = memo(({ station, index, at, here, speaks, waits }: Props) => {
   const { id, experience } = station;
   const t = useTranslations();
   // The text travels with the world, what he says stays with him
@@ -55,7 +55,7 @@ export const Station = memo(({ station, index, at, here, speaks, choosing }: Pro
           here ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
-        {id === 'start' && <Introduction id={id} choosing={choosing} />}
+        {id === 'start' && <Introduction id={id} waits={waits} />}
         {id === 'crossing' && (
           <>
             <h2 id={`${id}-title`} className={titleStyle}>
@@ -91,7 +91,7 @@ const titleStyle =
   'font-serif text-[1.8em] leading-[1.06] text-balance wide:text-[2.3em] short:text-[1.7em]';
 const leadStyle = 'mt-[0.5em] leading-[1.35] text-pretty wide:text-[1.08em]';
 
-const Introduction = ({ id, choosing }: { id: string; choosing: boolean }) => {
+const Introduction = ({ id, waits }: { id: string; waits: boolean }) => {
   const t = useTranslations();
 
   return (
@@ -116,8 +116,8 @@ const Introduction = ({ id, choosing }: { id: string; choosing: boolean }) => {
       <p className="mt-[0.8em] max-w-[34em] text-[1.2em] leading-[1.3] text-pretty wide:text-[1.35em] short:text-[1.1em]">
         {t.rich(translations.headline, { mark: (words) => words })}
       </p>
-      <p className={cn('mt-[0.9em] font-semibold', !choosing && 'still:hidden')}>
-        {t(choosing ? translations.home.choose : translations.home.start)}
+      <p className={cn('mt-[0.9em] font-semibold', !waits && 'still:hidden')}>
+        {t(waits ? translations.home.choose : translations.home.start)}
       </p>
     </>
   );

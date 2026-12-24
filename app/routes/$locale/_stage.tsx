@@ -23,7 +23,7 @@ function Stage() {
       <main>
         <Walk
           choosing={choosing}
-          header={(arrived) => <SiteHeader onStage nameless={!arrived} choosing={choosing} />}
+          header={(arrived, waits) => <SiteHeader onStage nameless={!arrived} choosing={waits} />}
         />
 
         {!choosing && (

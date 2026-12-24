@@ -306,8 +306,14 @@
     line-height: 1.2;
     text-align: center;
     transition:
+      opacity 200ms,
       background-color 200ms,
       color 200ms;
+
+    /* Once he walks, the bar with the stations takes the place of the plates */
+    [inert] & {
+      opacity: 0;
+    }
 
     .walk-version:focus-visible & {
       outline: 3px solid var(--ink);

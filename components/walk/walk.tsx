@@ -1,8 +1,10 @@
 import { useStill } from '@/components/custom/use-still';
 import { cn } from '@/lib/utils';
+import { useElementScrollRestoration } from '@tanstack/react-router';
 import {
   animate,
-  AnimatePresence,
+  cancelFrame,
+  frame,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -10,11 +12,11 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { Fragment, ReactNode, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { RouteBar } from './route-bar';
 import { Station } from './station';
-import { stations } from './stations';
-import { Versions, WAITING } from './versions';
+import { stations, WAITING } from './stations';
+import { Versions } from './versions';
 import { WorldCanvas } from './world-canvas';
 
 const last = stations.length - 1;
@@ -26,15 +28,26 @@ const linger = (position: number) => {
   return station + between - (0.55 * Math.sin(2 * Math.PI * between)) / (2 * Math.PI);
 };
 
+// The page is scrolled from the sheets at the top to the last station
+const toPosition = (progress: number) => WAITING + progress * (last - WAITING);
+const stroll = (progress: number) => {
+  const position = toPosition(progress);
+  return position < 0 ? WAITING * linger(position / WAITING) : linger(position);
+};
+const jump = (progress: number) => {
+  const position = toPosition(progress);
+  return position < WAITING / 2 ? WAITING : Math.max(0, Math.round(position));
+};
+
 // Scrolling down walks through the years from left to right, scrolling up walks back.
 // Positions are counted in stations: 2.5 is halfway between the third and the fourth.
 export const Walk = ({
   choosing,
   header,
 }: {
-  // Still at the start of the road, where the visitor picks a version. Nothing scrolls until then.
+  // The visitor has yet to pick a version. Nothing scrolls until then.
   choosing: boolean;
-  header: (arrived: boolean) => ReactNode;
+  header: (arrived: boolean, waits: boolean) => ReactNode;
 }) => {
   const track = useRef<HTMLDivElement>(null);
   const still = useStill();
@@ -45,27 +58,46 @@ export const Walk = ({
     restDelta: 0.00001,
     skipInitialAnimation: true,
   });
-  // The first steps, from where he waited to the first station
-  const approach = useMotionValue(choosing ? WAITING : 0);
-  useEffect(() => {
-    const goal = choosing ? WAITING : 0;
-    if (approach.get() === goal) return;
-    // Coming back he goes a step too far, so that he turns round and faces the sheets
-    const way = choosing ? [null, WAITING - 0.06, WAITING] : [null, 0];
-    const steps = animate(approach, way, { duration: still ? 0 : 1.8, ease: 'easeInOut' });
-    return () => steps.stop();
-  }, [approach, choosing, still]);
-  const at = useTransform(
-    () =>
-      approach.get() +
-      (still ? Math.round(scrollYProgress.get() * last) : linger(smooth.get() * last)),
+  // How far he is from where the page is scrolled to, while he catches up on foot.
+  // The walk opens at the first station, and until the page is scrolled there he is ahead of it.
+  const ahead = useMotionValue(choosing ? 0 : -WAITING);
+  const at = useTransform(() =>
+    Math.max(WAITING, ahead.get() + (still ? jump(scrollYProgress.get()) : stroll(smooth.get()))),
   );
+
+  // Takes the page to the sheets or to the first station at once, and lets him walk there
+  const walkTo = (goal: typeof WAITING | 0) => {
+    const from = at.get();
+    // While the visitor has yet to pick, the page is at the top anyway
+    if (goal === 0) document.getElementById(stations[0].id)?.scrollIntoView();
+    const progress = (goal - WAITING) / (last - WAITING);
+    scrollYProgress.jump(progress);
+    smooth.jump(progress);
+    ahead.jump(from - goal);
+    if (from !== goal) animate(ahead, 0, { duration: still ? 0 : 1.8, ease: 'easeInOut' });
+  };
+
+  // Visitors who come back to the walk find it scrolled as they left it
+  const restored = useElementScrollRestoration({ getElement: () => window }) !== undefined;
+  const arrive = useEffectEvent(() => {
+    if (choosing) walkTo(WAITING);
+    else if (restored || window.location.hash) ahead.jump(0);
+    else walkTo(0);
+  });
+  useLayoutEffect(() => {
+    // By the next frame the router has scrolled the page to where it wants it
+    const settle = () => arrive();
+    frame.update(settle);
+    return () => cancelFrame(settle);
+  }, [choosing]);
 
   const [here, setHere] = useState(0);
   const [stands, setStands] = useState(true);
+  const [waits, setWaits] = useState(choosing);
   useMotionValueEvent(at, 'change', (value) => {
     setHere(Math.max(0, Math.round(value)));
     setStands(Math.abs(value - Math.round(value)) < 0.2);
+    setWaits(value < WAITING + 0.05);
   });
 
   return (
@@ -74,15 +106,16 @@ export const Walk = ({
       <div
         ref={track}
         className="walk relative still:h-auto!"
-        style={{ height: `calc(var(--step) * ${last} + 100dvh)` }}
+        style={{ height: `calc(var(--step) * ${last - WAITING} + 100dvh)` }}
       >
-        {/* Where the page has to be scrolled to for each station */}
+        {/* Where the page has to be scrolled to for the sheets and for each station */}
+        <div className="walk-stop absolute top-0 still:hidden" />
         {stations.map(({ id }, index) => (
           <div
             key={id}
             id={id}
             className="walk-stop absolute still:hidden"
-            style={{ top: `calc(var(--step) * ${index})` }}
+            style={{ top: `calc(var(--step) * ${index - WAITING})` }}
           />
         ))}
 
@@ -98,22 +131,25 @@ export const Walk = ({
             }}
           >
             {stations.slice(0, choosing ? 1 : undefined).map((station, index) => (
-              <Station
-                key={station.id}
-                station={station}
-                index={index}
-                at={at}
-                here={index === here}
-                speaks={index === here && stands}
-                choosing={choosing}
-              />
+              <Fragment key={station.id}>
+                <Station
+                  station={station}
+                  index={index}
+                  at={at}
+                  here={index === here}
+                  speaks={index === here && stands}
+                  waits={waits}
+                />
+                {index === 0 && (
+                  <Versions at={at} waits={waits} onWalk={choosing ? undefined : () => walkTo(0)} />
+                )}
+              </Fragment>
             ))}
-            <AnimatePresence initial={false}>{choosing && <Versions />}</AnimatePresence>
           </motion.div>
           <div className="walk-header absolute inset-x-0 top-0 px-(--pad) still:hidden">
-            {header(here > 0)}
+            {header(here > 0, waits)}
           </div>
-          {!choosing && <RouteBar at={at} here={stations[here].id} />}
+          {!waits && <RouteBar at={at} here={stations[here].id} />}
         </div>
       </div>
     </div>

@@ -20,6 +20,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { WAITING } from '../stations';
 import { GEAR } from './bicycle';
 import { Daughter } from './daughter';
 import { Figure } from './figure';
@@ -242,6 +243,8 @@ export const createWorld = (
     else if (!isCarried(at)) phase += walked / mix(1.2, 2.2, run);
     clock += dt;
     if (Math.abs(moved) > 0.002) direction = Math.sign(moved);
+    // Back where he waits he turns round and faces the sheets
+    else if (at < WAITING + 0.01) direction = 1;
     heading = mix(heading, direction, 1 - Math.exp(-dt * 11));
 
     draw();

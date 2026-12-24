@@ -30,4 +30,7 @@ export const stations = route.map(({ id, sky }) => ({
   experience: all.find(({ slug }) => slug === id),
 }));
 
+// Where he waits next to the sheets of the other versions, counted in stations like everything on the road
+export const WAITING = -0.7;
+
 export type TStation = (typeof stations)[number];

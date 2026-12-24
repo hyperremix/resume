@@ -53,7 +53,7 @@ export const SiteHeader = ({ onStage, nameless, choosing }: Props) => {
                 </span>
               ) : (
                 <a
-                  href={localizedPathname(pathname, candidate)}
+                  href={localizedPathname(choosing ? '/' : pathname, candidate)}
                   hrefLang={candidate}
                   lang={candidate}
                   className="text-muted hover:text-ink touch:flex touch:min-h-11 touch:items-center"
