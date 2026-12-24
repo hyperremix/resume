@@ -13,6 +13,7 @@ You need [Blender](https://www.blender.org/) 5.3 on your `PATH`, git, curl, unzi
 | File                              | What it holds                                                       |
 | --------------------------------- | ------------------------------------------------------------------- |
 | `likeness.json`                   | MakeHuman's sliders for his face, fitted to a portrait              |
+| `face.py`                         | What makes that face a drawn one: bigger eyes, no creases           |
 | `skeleton.py`                     | His height, the size of his head and the bones the site turns       |
 | `head.py`                         | The haircut                                                         |
 | `clothes.py`, `drape.py`          | The polo and how it falls, the jeans and the shoes                  |

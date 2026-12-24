@@ -121,12 +121,12 @@ def fredrik():
     tucked(skin, head.joined([*cloth, shoes]))
     coat = head.short_sides(skull, whole)
 
-    obj, verts, weights = person.wear("eyes/low-poly/low-poly.mhclo")
+    obj, verts, weights = person.wear("eyes/low-poly/low-poly.mhclo", person.raw)
     eyes = on_head(Mesh(verts, obj.faces, obj.uvs, weights).tidy(), skull)
-    obj, verts, weights = person.wear("eyebrows/eyebrow009/eyebrow009.mhclo")
+    obj, verts, weights = person.wear("eyebrows/eyebrow009/eyebrow009.mhclo", person.raw)
     brows = Surface(Mesh(verts, obj.faces, obj.uvs, weights))
     teeth = on_head(part_of(person, "helper-upper-teeth"), skull)
-    teeth.verts += [0.002, -0.0045, 0]  # So that his smile shows them, and no dark gap
+    teeth.verts += [0.003, -0.007, 0]  # So that his smile shows them, and no dark gap
 
     face = paint.Face(person, skull, skin, brows)
     face.ball = np.median(np.linalg.norm(eyes.verts[eyes.verts[:, 2] > 0] - person.eyes[np.argmax(person.eyes[:, 2])], axis=1))

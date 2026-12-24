@@ -7,6 +7,7 @@ import numpy as np
 
 import makehuman as mh
 import skeleton as sk
+from face import SLIDERS, simpler
 
 SHAPE = {
     "macrodetails/caucasian-male-young": 1,
@@ -18,19 +19,20 @@ SKIN = 13380  # The vertices after these are MakeHuman's helpers
 class Person:
     def __init__(self):
         likeness = json.loads((Path(__file__).parent / "likeness.json").read_text())
-        raw = mh.body(SHAPE | likeness)
-        self.raw = raw
-        self.floor = raw[:SKIN, 1].min()
-        self.scale = sk.HEIGHT / (raw[:SKIN, 1].max() - self.floor)
+        # His clothes and his height are made to the first, whatever his face does
+        self.lifelike = mh.body(SHAPE | likeness)
+        self.raw = raw = simpler(mh.body(SHAPE | likeness | SLIDERS), SKIN)
+        self.floor = self.lifelike[:SKIN, 1].min()
+        self.scale = sk.HEIGHT / (self.lifelike[:SKIN, 1].max() - self.floor)
         self.apart = self.fit(raw)
         self.weights = sk.skin_weights(len(raw))
-        self.joints = sk.joints(self.apart)
+        self.joints = sk.joints(self.fit(self.lifelike))
         self.apart = self.bigger_head(self.apart, self.weights)
         self.turns = sk.at_ease(self.joints)
         self.rest, _ = sk.place(self.joints, self.turns)
         self.verts = self.lower(self.apart, self.weights, 1)
 
-        balls = self.wear("eyes/low-poly/low-poly.mhclo")[1]
+        balls = self.wear("eyes/low-poly/low-poly.mhclo", raw)[1]
         self.eyes = np.array([(b.min(0) + b.max(0)) / 2 for b in (balls[balls[:, 2] < 0], balls[balls[:, 2] > 0])])
 
     def fit(self, raw):
@@ -45,12 +47,13 @@ class Person:
         turns = {name: part_way(r, amount) for name, r in self.turns.items()}
         return sk.move(verts, weights, self.joints, *sk.place(self.joints, turns))
 
-    def wear(self, path):
+    def wear(self, path, raw=None):
         """A garment as MakeHuman puts it on him, still with arms and legs apart."""
+        raw = self.lifelike if raw is None else raw
         worn = mh.Worn(path)
         near = np.einsum("ijk,ij->ik", self.weights[worn.corners], np.abs(worn.weights))
         near /= near.sum(1, keepdims=True)
-        return worn.obj, self.bigger_head(self.fit(worn.on(self.raw)), near), near
+        return worn.obj, self.bigger_head(self.fit(worn.on(raw)), near), near
 
 
 def part_way(rotation, amount):

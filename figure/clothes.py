@@ -130,7 +130,8 @@ def tshirt(person):
 def draped(person, shirt):
     steps = np.linspace(0, 1, drape.STEPS)
     skin = [[v for v, _ in f] for f, g in zip(mh.base().faces, mh.base().groups) if g == "body"]
-    body = [person.lower(person.apart, person.weights, t)[: pn.SKIN] for t in steps]
+    bare = person.bigger_head(person.fit(person.lifelike), person.weights)
+    body = [person.lower(bare, person.weights, t)[: pn.SKIN] for t in steps]
     cloth = [person.lower(shirt.verts, shirt.weights, t) for t in steps]
     # The neck and the ribbed cuffs keep their shape, the rest hangs from them
     height = cloth[0][:, 1]
