@@ -6,7 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const AgTechECommerceExperience: TExperience = {
   slug: 'ag-tech',
   title: translations.experience.title.agTech,
-  note: translations.experience.note.agTech,
+  note: { text: translations.experience.note.agTech, on: 'title' },
   from: '2021-04-01',
   to: '2022-11-01',
   icon: <Tractor />,

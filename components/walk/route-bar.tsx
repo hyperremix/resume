@@ -47,7 +47,7 @@ export const RouteBar = ({ at, here }: { at: MotionValue<number>; here: string }
   return (
     <nav
       aria-label={t(translations.nav.stations)}
-      className="absolute inset-x-0 bottom-[max(0.6rem,env(safe-area-inset-bottom))] mx-auto w-[min(100%-1rem,46rem)] rounded-2xl bg-paper px-1.5 sm:px-3 still:hidden"
+      className="absolute inset-x-0 bottom-[max(0.6rem,env(safe-area-inset-bottom))] mx-auto w-[min(100%-1rem,46rem)] rounded-2xl bg-paper px-1.5 transition-opacity delay-300 duration-500 sm:px-3 starting:opacity-0 still:hidden"
     >
       <ul className="flex justify-between">
         {links.map(({ id, label, stations }) => {
@@ -55,7 +55,7 @@ export const RouteBar = ({ at, here }: { at: MotionValue<number>; here: string }
           return (
             <li key={id}>
               <Link
-                to="/$locale"
+                to="/$locale/walk"
                 params={{ locale }}
                 hash={id}
                 hashScrollIntoView={{ behavior: 'smooth' }}

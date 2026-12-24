@@ -7,7 +7,7 @@ import { MasterThesisExperience } from './MasterThesisExperience';
 export const LundUniversityExperience: TExperience = {
   slug: 'lund-university',
   title: translations.experience.title.university,
-  note: translations.experience.note.university,
+  note: { text: translations.experience.note.university, on: 'title' },
   from: '2009-09-01',
   to: '2014-06-01',
   icon: <LundUniversity />,

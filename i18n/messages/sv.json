@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Jag har haft de flesta jobben inom mjukvara. I dag leder jag dem som gör dem.",
+  "headline": "Jag har haft <mark>de flesta jobben</mark> inom mjukvara. I\u00a0dag leder jag dem som gör dem.",
   "role": "Mjukvarugeneralist, Head of Engineering på Tchibo",
   "elevatorPitch": "Jag har byggt mjukvara professionellt sedan 2012, som utvecklare, arkitekt, tech lead, produktägare och engineering manager, mestadels som konsult på Netlight. I dag leder jag engineering-team på Tchibo och hjälper till att föra in AI i hur alla engineering-team där arbetar. Jag jobbar bäst i snabba team med tydliga prioriteringar, och det jag lär mig för jag vidare när jag kan.",
   "profilePictureAriaLabel": "Porträtt av Fredrik Pettersson",
@@ -15,19 +15,50 @@
   "nav": {
     "label": "Webbplats",
     "languages": "Språk",
-    "print": "Utskriftsversion",
+    "versions": "Andra versioner",
     "stations": "Stationer",
     "skills": "Färdigheter",
     "contact": "Kontakt"
   },
   "home": {
+    "me": "jag",
+    "jobs": {
+      "developer": "utvecklare",
+      "architect": "arkitekt",
+      "techLead": "tech lead",
+      "productOwner": "produktägare",
+      "manager": "manager"
+    },
+    "board": {
+      "loose": "de här sitter löst, prova",
+      "hold": "håll in för att flytta",
+      "tidyUp": "städa upp"
+    },
+    "experienceHeader": "Erfarenhet",
     "topSkillsHeader": "Kärnkompetenser",
     "allSkillsHeader": "Allt jag har arbetat med",
     "languagesHeader": "Språk",
     "builtWith": "Byggd med",
     "sourceCode": "Källkod på GitHub",
     "skillsLead": "Välj en färdighet för att se var jag använt den.",
-    "skillFilter": "Här har jag använt {skill}:",
+    "skillFilter": "Visar var jag använt {skill}.",
+    "clearFilter": "Visa allt",
+    "skillStops": "Här har jag använt {skill}:",
+    "choose": "Välj hur du vill se min karriär.",
+    "versions": {
+      "walk": {
+        "title": "Gå med mig",
+        "text": "Du scrollar, jag går."
+      },
+      "cv": {
+        "title": "Läs",
+        "text": "Mitt CV med anteckningar."
+      },
+      "pdf": {
+        "title": "Skriv ut",
+        "text": "Rent CV, även som PDF."
+      }
+    },
     "start": "Scrolla ner och gå med mig.",
     "crossing": {
       "title": "Över Östersjön",

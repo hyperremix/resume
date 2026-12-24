@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, software generalist and Head of Engineering at Tchibo in Hamburg. Experience, skills and contact."
   },
   "name": "Fredrik Pettersson",
-  "headline": "I have done most jobs in software. Today I lead the people doing them.",
+  "headline": "I have done <mark>most jobs</mark> in software. Today I lead the people doing them.",
   "role": "Software generalist, Head of Engineering at Tchibo",
   "elevatorPitch": "I have built software professionally since 2012, as a developer, architect, tech lead, product owner and engineering manager, most of it as a consultant with Netlight. Today I lead engineering teams at Tchibo and help bring AI into how every engineering team there works. I do my best work in fast-moving teams with clear priorities, and I pass on what I learn whenever I can.",
   "profilePictureAriaLabel": "Portrait of Fredrik Pettersson",
@@ -15,19 +15,50 @@
   "nav": {
     "label": "Site",
     "languages": "Language",
-    "print": "Print version",
+    "versions": "Other versions",
     "stations": "Stations",
     "skills": "Skills",
     "contact": "Contact"
   },
   "home": {
+    "me": "me",
+    "jobs": {
+      "developer": "developer",
+      "architect": "architect",
+      "techLead": "tech lead",
+      "productOwner": "product owner",
+      "manager": "manager"
+    },
+    "board": {
+      "loose": "these come off, try one",
+      "hold": "hold one to move it",
+      "tidyUp": "tidy up"
+    },
+    "experienceHeader": "Experience",
     "topSkillsHeader": "Top skills",
     "allSkillsHeader": "Everything I have worked with",
     "languagesHeader": "Languages",
     "builtWith": "Built with",
     "sourceCode": "Source on GitHub",
     "skillsLead": "Pick a skill to see where I used it.",
-    "skillFilter": "I used {skill} here:",
+    "skillFilter": "Showing where I used {skill}.",
+    "clearFilter": "Show everything",
+    "skillStops": "I used {skill} here:",
+    "choose": "Pick how you want to see my career.",
+    "versions": {
+      "walk": {
+        "title": "Walk with me",
+        "text": "You scroll, I walk."
+      },
+      "cv": {
+        "title": "Read it",
+        "text": "My CV and my notes on it."
+      },
+      "pdf": {
+        "title": "Print it",
+        "text": "No notes, also as a PDF."
+      }
+    },
     "start": "Scroll down and walk with me.",
     "crossing": {
       "title": "Across the Baltic",

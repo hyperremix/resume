@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Ich habe die meisten Jobs in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie machen.",
+  "headline": "Ich habe <mark>die meisten Jobs</mark> in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
   "role": "Software-Generalist, Head of Engineering bei Tchibo",
   "elevatorPitch": "Seit 2012 entwickle ich beruflich Software: als Entwickler, Architekt, Tech Lead, Product Owner und Engineering Manager, die meiste Zeit als Berater bei Netlight. Heute führe ich Engineering-Teams bei Tchibo und helfe dabei, KI in die Arbeit aller Engineering-Teams dort zu bringen. Am besten arbeite ich in schnellen Teams mit klaren Prioritäten, und was ich lerne, gebe ich weiter, wo ich kann.",
   "profilePictureAriaLabel": "Porträt von Fredrik Pettersson",
@@ -15,19 +15,50 @@
   "nav": {
     "label": "Seiten",
     "languages": "Sprache",
-    "print": "Druckversion",
+    "versions": "Andere Versionen",
     "stations": "Stationen",
     "skills": "Skills",
     "contact": "Kontakt"
   },
   "home": {
+    "me": "ich",
+    "jobs": {
+      "developer": "Entwickler",
+      "architect": "Architekt",
+      "techLead": "Tech Lead",
+      "productOwner": "Product Owner",
+      "manager": "Manager"
+    },
+    "board": {
+      "loose": "die gehen ab, probier mal",
+      "hold": "halten und ziehen",
+      "tidyUp": "aufräumen"
+    },
+    "experienceHeader": "Erfahrung",
     "topSkillsHeader": "Kernkompetenzen",
     "allSkillsHeader": "Alles, womit ich gearbeitet habe",
     "languagesHeader": "Sprachen",
     "builtWith": "Gebaut mit",
     "sourceCode": "Quellcode auf GitHub",
     "skillsLead": "Wähle eine Fähigkeit, um zu sehen, wo ich sie eingesetzt habe.",
-    "skillFilter": "{skill} habe ich hier eingesetzt:",
+    "skillFilter": "Zeigt, wo ich {skill} eingesetzt habe.",
+    "clearFilter": "Alles anzeigen",
+    "skillStops": "{skill} habe ich hier eingesetzt:",
+    "choose": "Such dir eine Version aus.",
+    "versions": {
+      "walk": {
+        "title": "Mitlaufen",
+        "text": "Du scrollst, ich laufe."
+      },
+      "cv": {
+        "title": "Lesen",
+        "text": "Lebenslauf mit Notizen."
+      },
+      "pdf": {
+        "title": "Drucken",
+        "text": "Ohne Notizen, auch als PDF."
+      }
+    },
     "start": "Scroll nach unten und lauf mit.",
     "crossing": {
       "title": "Über die Ostsee",

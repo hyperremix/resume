@@ -6,7 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const Cdon2012Experience: TExperience = {
   slug: 'cdon-2012',
   title: translations.experience.title.CDON,
-  note: translations.experience.note.CDON2012,
+  note: { text: translations.experience.note.CDON2012, on: 'title' },
   from: '2012-06-01',
   to: '2012-09-01',
   icon: <CdonIcon />,

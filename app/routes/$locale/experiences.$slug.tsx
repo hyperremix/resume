@@ -5,22 +5,27 @@ import { SiteHeader } from '@/components/custom/site-header';
 import { experiences } from '@/experience';
 import { TExperience } from '@/experience/TExperience';
 import { translations } from '@/i18n';
+import { cn } from '@/lib/utils';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
 export const Route = createFileRoute('/$locale/experiences/$slug')({
+  // Which version to go back to, and whose looks to wear
+  validateSearch: ({ from }: { from?: unknown }): { from?: 'walk' } =>
+    from === 'walk' ? { from } : {},
   component: Experience,
 });
 
 function Experience() {
   const { slug: experienceSlug } = Route.useParams();
+  const { from } = Route.useSearch();
   const experience = experiences
     .flatMap((experience) => [experience, ...(experience.subExperiences ?? [])])
     .find(({ slug }) => slug === experienceSlug);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <div className={cn('mx-auto max-w-6xl px-5 sm:px-8', from !== 'walk' && 'red-pen')}>
       <SiteHeader />
       <main className="max-w-prose py-8 sm:py-12">
         {experience ? <ExperienceContent experience={experience} /> : <ExperienceNotFound />}
@@ -33,10 +38,11 @@ function Experience() {
 const BackLink = ({ hash }: { hash?: string }) => {
   const t = useTranslations();
   const locale = useLocale();
+  const { from } = Route.useSearch();
 
   return (
     <Link
-      to="/$locale"
+      to={from === 'walk' ? '/$locale/walk' : '/$locale/cv'}
       params={{ locale }}
       hash={hash}
       className="inline-flex items-center gap-1.5 font-sans text-sm text-muted hover:text-ink touch:min-h-11"
@@ -84,6 +90,7 @@ const ExperienceContent = ({ experience }: { experience: TExperience }) => {
                 <Link
                   to="/$locale/experiences/$slug"
                   params={{ locale, slug: sub.slug }}
+                  search={true}
                   className="group flex items-baseline gap-5 py-3"
                 >
                   <span className="w-[8.5rem] shrink-0 font-sans text-sm text-muted tabular-nums">

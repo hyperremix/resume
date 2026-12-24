@@ -85,6 +85,11 @@ export const start: StationModel = ({ model, glass }) => {
   spruce(m, [-3.6, -3.4], 1);
   birch(m, [-1.4, -3.1], 0.9);
   fence(m, -4.6, 0.6, -1.35);
+  // Where he waits until the visitor has picked a version
+  spruce(m, [-13.4, -5.6], 1.6);
+  spruce(m, [-12.4, -4.4], 1.15);
+  birch(m, [-10.2, -4.2], 1.05);
+  bush(m, [-9.3, -2.6], 0.9, paint.rose);
   bush(m, [1.6, -1.65], 0.9, paint.rose);
   bush(m, [4.45, -1.55], 1, paint.rose);
   // The mailbox by the road

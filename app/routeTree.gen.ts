@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
-import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleStageRouteImport } from './routes/$locale/_stage'
+import { Route as LocaleCvRouteImport } from './routes/$locale/cv'
 import { Route as LocalePdfRouteImport } from './routes/$locale/pdf'
+import { Route as LocaleStageIndexRouteImport } from './routes/$locale/_stage/index'
+import { Route as LocaleStageWalkRouteImport } from './routes/$locale/_stage/walk'
 import { Route as LocaleExperiencesSlugRouteImport } from './routes/$locale/experiences.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,15 +28,29 @@ const LocaleRouteRoute = LocaleRouteRouteImport.update({
   path: '/$locale',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocaleIndexRoute = LocaleIndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LocaleStageRoute = LocaleStageRouteImport.update({
+  id: '/_stage',
+  getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleCvRoute = LocaleCvRouteImport.update({
+  id: '/cv',
+  path: '/cv',
   getParentRoute: () => LocaleRouteRoute,
 } as any)
 const LocalePdfRoute = LocalePdfRouteImport.update({
   id: '/pdf',
   path: '/pdf',
   getParentRoute: () => LocaleRouteRoute,
+} as any)
+const LocaleStageIndexRoute = LocaleStageIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => LocaleStageRoute,
+} as any)
+const LocaleStageWalkRoute = LocaleStageWalkRouteImport.update({
+  id: '/walk',
+  path: '/walk',
+  getParentRoute: () => LocaleStageRoute,
 } as any)
 const LocaleExperiencesSlugRoute = LocaleExperiencesSlugRouteImport.update({
   id: '/experiences/$slug',
@@ -44,41 +61,59 @@ const LocaleExperiencesSlugRoute = LocaleExperiencesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
-  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/walk': typeof LocaleStageWalkRoute
   '/$locale/experiences/$slug': typeof LocaleExperiencesSlugRoute
+  '/$locale/': typeof LocaleStageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$locale': typeof LocaleStageIndexRoute
+  '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
-  '/$locale': typeof LocaleIndexRoute
+  '/$locale/walk': typeof LocaleStageWalkRoute
   '/$locale/experiences/$slug': typeof LocaleExperiencesSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/$locale/_stage': typeof LocaleStageRouteWithChildren
+  '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
-  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/_stage/walk': typeof LocaleStageWalkRoute
   '/$locale/experiences/$slug': typeof LocaleExperiencesSlugRoute
+  '/$locale/_stage/': typeof LocaleStageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/$locale'
+    | '/$locale/cv'
     | '/$locale/pdf'
-    | '/$locale/'
+    | '/$locale/walk'
     | '/$locale/experiences/$slug'
+    | '/$locale/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$locale/pdf' | '/$locale' | '/$locale/experiences/$slug'
+  to:
+    | '/'
+    | '/$locale'
+    | '/$locale/cv'
+    | '/$locale/pdf'
+    | '/$locale/walk'
+    | '/$locale/experiences/$slug'
   id:
     | '__root__'
     | '/'
     | '/$locale'
+    | '/$locale/_stage'
+    | '/$locale/cv'
     | '/$locale/pdf'
-    | '/$locale/'
+    | '/$locale/_stage/walk'
     | '/$locale/experiences/$slug'
+    | '/$locale/_stage/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -102,11 +137,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocaleRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$locale/': {
-      id: '/$locale/'
-      path: '/'
-      fullPath: '/$locale/'
-      preLoaderRoute: typeof LocaleIndexRouteImport
+    '/$locale/_stage': {
+      id: '/$locale/_stage'
+      path: ''
+      fullPath: '/$locale'
+      preLoaderRoute: typeof LocaleStageRouteImport
+      parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/cv': {
+      id: '/$locale/cv'
+      path: '/cv'
+      fullPath: '/$locale/cv'
+      preLoaderRoute: typeof LocaleCvRouteImport
       parentRoute: typeof LocaleRouteRoute
     }
     '/$locale/pdf': {
@@ -115,6 +157,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/pdf'
       preLoaderRoute: typeof LocalePdfRouteImport
       parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/_stage/': {
+      id: '/$locale/_stage/'
+      path: '/'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleStageIndexRouteImport
+      parentRoute: typeof LocaleStageRoute
+    }
+    '/$locale/_stage/walk': {
+      id: '/$locale/_stage/walk'
+      path: '/walk'
+      fullPath: '/$locale/walk'
+      preLoaderRoute: typeof LocaleStageWalkRouteImport
+      parentRoute: typeof LocaleStageRoute
     }
     '/$locale/experiences/$slug': {
       id: '/$locale/experiences/$slug'
@@ -126,15 +182,31 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface LocaleStageRouteChildren {
+  LocaleStageWalkRoute: typeof LocaleStageWalkRoute
+  LocaleStageIndexRoute: typeof LocaleStageIndexRoute
+}
+
+const LocaleStageRouteChildren: LocaleStageRouteChildren = {
+  LocaleStageWalkRoute: LocaleStageWalkRoute,
+  LocaleStageIndexRoute: LocaleStageIndexRoute,
+}
+
+const LocaleStageRouteWithChildren = LocaleStageRoute._addFileChildren(
+  LocaleStageRouteChildren,
+)
+
 interface LocaleRouteRouteChildren {
+  LocaleStageRoute: typeof LocaleStageRouteWithChildren
+  LocaleCvRoute: typeof LocaleCvRoute
   LocalePdfRoute: typeof LocalePdfRoute
-  LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleExperiencesSlugRoute: typeof LocaleExperiencesSlugRoute
 }
 
 const LocaleRouteRouteChildren: LocaleRouteRouteChildren = {
+  LocaleStageRoute: LocaleStageRouteWithChildren,
+  LocaleCvRoute: LocaleCvRoute,
   LocalePdfRoute: LocalePdfRoute,
-  LocaleIndexRoute: LocaleIndexRoute,
   LocaleExperiencesSlugRoute: LocaleExperiencesSlugRoute,
 }
 

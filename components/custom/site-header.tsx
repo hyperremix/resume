@@ -9,9 +9,11 @@ type Props = {
   onStage?: boolean;
   // Leaves out the name where the page itself opens with it
   nameless?: boolean;
+  // Leaves out the way to the other versions where the visitor is already picking one
+  choosing?: boolean;
 };
 
-export const SiteHeader = ({ onStage, nameless }: Props) => {
+export const SiteHeader = ({ onStage, nameless, choosing }: Props) => {
   const t = useTranslations();
   const locale = useLocale();
   const { pathname } = useLocation();
@@ -62,13 +64,15 @@ export const SiteHeader = ({ onStage, nameless }: Props) => {
             </li>
           ))}
         </ul>
-        <Link
-          to="/$locale/pdf"
-          params={{ locale }}
-          className="text-muted hover:text-ink touch:flex touch:min-h-11 touch:items-center"
-        >
-          {t(translations.nav.print)}
-        </Link>
+        {!choosing && (
+          <Link
+            to="/$locale"
+            params={{ locale }}
+            className="text-muted hover:text-ink touch:flex touch:min-h-11 touch:items-center"
+          >
+            {t(translations.nav.versions)}
+          </Link>
+        )}
       </nav>
     </header>
   );

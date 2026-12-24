@@ -17,14 +17,21 @@ type Props = {
   at: MotionValue<number>;
   here: boolean;
   speaks: boolean;
+  choosing: boolean;
 };
 
-export const Station = memo(({ station: { id, experience }, index, at, here, speaks }: Props) => {
+export const Station = memo(({ station, index, at, here, speaks, choosing }: Props) => {
+  const { id, experience } = station;
   const t = useTranslations();
   // The text travels with the world, what he says stays with him
   const alongside = useTransform(
     at,
     (value) => `translateX(calc(var(--scene) * ${value - index}))`,
+  );
+  // His name is there before he is
+  const ahead = useTransform(
+    at,
+    (value) => `translateX(calc(var(--scene) * ${Math.min(0, value)}))`,
   );
 
   // Tabbing to a button further down the road takes the page there
@@ -41,13 +48,14 @@ export const Station = memo(({ station: { id, experience }, index, at, here, spe
       className="absolute inset-y-0 still:relative still:left-0! still:px-(--pad) still:py-10"
       style={{ left: `calc(var(--scene) * ${index})` }}
     >
-      <div
+      <motion.div
+        style={{ transform: index === 0 ? ahead : undefined }}
         className={cn(
-          'walk-text absolute top-(--text-top) left-(--pad) w-(--text) transition-opacity duration-300 still:static still:opacity-100',
+          'walk-text absolute top-(--text-top) left-(--pad) w-(--text) transition-opacity duration-300 still:static still:transform-none! still:opacity-100',
           here ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       >
-        {id === 'start' && <Introduction id={id} />}
+        {id === 'start' && <Introduction id={id} choosing={choosing} />}
         {id === 'crossing' && (
           <>
             <h2 id={`${id}-title`} className={titleStyle}>
@@ -57,7 +65,7 @@ export const Station = memo(({ station: { id, experience }, index, at, here, spe
           </>
         )}
         {experience && <Chapter experience={experience} />}
-      </div>
+      </motion.div>
 
       {experience && (
         <motion.p
@@ -71,7 +79,7 @@ export const Station = memo(({ station: { id, experience }, index, at, here, spe
             speaks ? 'scale-100 opacity-100' : 'pointer-events-none scale-50 opacity-0',
           )}
         >
-          {t(experience.note)}
+          {t(experience.note.text)}
         </motion.p>
       )}
     </section>
@@ -83,7 +91,7 @@ const titleStyle =
   'font-serif text-[1.8em] leading-[1.06] text-balance wide:text-[2.3em] short:text-[1.7em]';
 const leadStyle = 'mt-[0.5em] leading-[1.35] text-pretty wide:text-[1.08em]';
 
-const Introduction = ({ id }: { id: string }) => {
+const Introduction = ({ id, choosing }: { id: string; choosing: boolean }) => {
   const t = useTranslations();
 
   return (
@@ -106,9 +114,11 @@ const Introduction = ({ id }: { id: string }) => {
         </div>
       </div>
       <p className="mt-[0.8em] max-w-[34em] text-[1.2em] leading-[1.3] text-pretty wide:text-[1.35em] short:text-[1.1em]">
-        {t(translations.headline)}
+        {t.rich(translations.headline, { mark: (words) => words })}
       </p>
-      <p className="mt-[0.9em] font-semibold still:hidden">{t(translations.home.start)}</p>
+      <p className={cn('mt-[0.9em] font-semibold', !choosing && 'still:hidden')}>
+        {t(choosing ? translations.home.choose : translations.home.start)}
+      </p>
     </>
   );
 };
@@ -176,6 +186,7 @@ const Chapter = ({ experience }: { experience: TExperience }) => {
                 <Link
                   to="/$locale/experiences/$slug"
                   params={{ locale, slug }}
+                  search={{ from: 'walk' }}
                   className="mt-6 inline-flex items-center gap-1 text-sm text-muted hover:text-ink touch:min-h-11"
                 >
                   {t(translations.experience.openPage)}
