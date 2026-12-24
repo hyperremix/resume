@@ -11,6 +11,9 @@ export const FERRY: Stretch = [-0.15, 0.4];
 export const PRAM: Stretch = [-0.16, 0.36];
 export const VAN: Stretch = [-0.14, 0.42];
 
+// The handle of the pram, in front of his feet and above the road
+export const HANDLE = [0.31, 0.94] as const;
+
 // How far the ferry reaches behind and in front of him, and the water it needs for that
 export const STERN = 1.75;
 export const BOW = 2.6;

@@ -21,7 +21,7 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GEAR } from './bicycle';
-import { createFigure } from './figure';
+import { Figure } from './figure';
 import { clamp, createGlass, mix, Model, ramp, wood } from './kit';
 import { createLens } from './lens';
 import { createLights } from './lights';
@@ -52,6 +52,7 @@ export type Wears = (station: number) => {
 
 export const createWorld = (
   canvas: HTMLCanvasElement,
+  figure: Figure,
   stops: Stop[],
   wears: Wears,
   // The stations between which the string of lamps hangs
@@ -130,7 +131,6 @@ export const createWorld = (
   const lights = createLights(...lamps);
   scene.add(lights.object);
 
-  const figure = createFigure();
   scene.add(figure.object);
 
   let layout: Layout = { width: 1, height: 1, scale: 100, x: 0, y: 0 };
@@ -213,7 +213,7 @@ export const createWorld = (
     push = mix(push, pushes, 1 - Math.exp(-dt * 14));
     ride = mix(ride, rides, 1 - Math.exp(-dt * 14));
     if (isCycling(at)) phase += Math.abs(moved) / GEAR;
-    else if (!isCarried(at)) phase += Math.abs(moved) / mix(1.08, 2.2, run);
+    else if (!isCarried(at)) phase += Math.abs(moved) / mix(1.2, 2.2, run);
     clock += dt;
     if (Math.abs(moved) > 0.002) direction = Math.sign(moved);
     heading = mix(heading, direction, 1 - Math.exp(-dt * 11));

@@ -8,6 +8,18 @@ type Props = {
   jump: boolean;
 };
 
+const fetchFigure = async (): Promise<ArrayBuffer> => {
+  for (let wait = 1000; ; wait = Math.min(wait * 2, 30_000)) {
+    const response = await fetch('/figure.glb').catch(() => null);
+    const figure = response?.ok ? await response.arrayBuffer().catch(() => null) : null;
+    if (figure) return figure;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+};
+
+// Fetched once, beside the code of the world, which waits for him: it is never seen without him in it
+let figureFile: Promise<ArrayBuffer> | undefined;
+
 export const WorldCanvas = ({ at, jump }: Props) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   const metre = useRef<HTMLDivElement>(null);
@@ -18,10 +30,12 @@ export const WorldCanvas = ({ at, jump }: Props) => {
     let gone = false;
 
     // three.js comes after the text, which can be read without it
-    import('./world/stops').then(({ openWorld }) => {
+    figureFile ??= fetchFigure();
+    Promise.all([import('./world/stops'), figureFile]).then(async ([{ openWorld }, figure]) => {
       if (gone || !canvas.current || !metre.current) return;
       const [screen, ruler] = [canvas.current, metre.current];
-      const world = openWorld(screen);
+      const world = await openWorld(screen, figure);
+      if (gone) return world.dispose();
 
       const measure = () => {
         const { left, top, width } = ruler.getBoundingClientRect();

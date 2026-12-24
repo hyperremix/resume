@@ -6,6 +6,7 @@ import { bush, roundTree, townhouse } from '../scenery';
 import { StationModel } from '../station';
 
 const LENGTH = [-1.75, 1.95] as const;
+const ROOF = 2.44;
 
 const wheel = () => {
   const m = new Model()
@@ -35,19 +36,19 @@ const side = () => {
   const shape = new Shape();
   const [back, front] = LENGTH;
   shape.moveTo(back, 0.3);
-  shape.lineTo(back, 2);
-  shape.quadraticCurveTo(back, 2.2, back + 0.2, 2.2);
-  shape.lineTo(front - 1.05, 2.2);
-  shape.quadraticCurveTo(front - 0.85, 2.2, front - 0.72, 2);
+  shape.lineTo(back, ROOF - 0.2);
+  shape.quadraticCurveTo(back, ROOF, back + 0.2, ROOF);
+  shape.lineTo(front - 1.05, ROOF);
+  shape.quadraticCurveTo(front - 0.85, ROOF, front - 0.72, ROOF - 0.2);
   shape.lineTo(front - 0.3, 1.22);
   shape.quadraticCurveTo(front, 1.12, front, 0.86);
   shape.lineTo(front, 0.3);
   shape.closePath();
-  shape.holes.push(windowHole(-1.52, 1.12, 0.86, 0.78), windowHole(-0.52, 1.12, 1.04, 0.78));
+  shape.holes.push(windowHole(-1.52, 1.12, 0.86, 1.02), windowHole(-0.52, 1.12, 1.04, 1.02));
   const cab = new Path();
   cab.moveTo(0.68, 1.12);
-  cab.lineTo(0.68, 1.9);
-  cab.lineTo(0.98, 1.9);
+  cab.lineTo(0.68, ROOF - 0.3);
+  cab.lineTo(0.98, ROOF - 0.3);
   cab.lineTo(1.42, 1.12);
   cab.closePath();
   shape.holes.push(cab);
@@ -120,13 +121,18 @@ export const rideSharing: StationModel = ({ model, glass }) => {
   const [back, front] = LENGTH;
   const body = new Model();
   for (const z of [-0.68, 0.68]) body.sawn(paint.white, side(), 0.09, [0, 0, z], { bevel: 0.03 });
-  body.box(paint.white, [front - back - 0.95, 0.1, 1.38], [(back + front) / 2 - 0.44, 2.12, 0], {
-    round: 0.045,
-  });
+  body.box(
+    paint.white,
+    [front - back - 0.95, 0.1, 1.38],
+    [(back + front) / 2 - 0.44, ROOF - 0.08, 0],
+    {
+      round: 0.045,
+    },
+  );
   body.box(paint.navy, [front - back - 0.1, 0.1, 1.34], [(back + front) / 2, VAN_FLOOR - 0.02, 0], {
     round: 0.03,
   });
-  body.box(paint.white, [0.08, 1.85, 1.38], [back + 0.04, 0.3, 0], { round: 0.03 });
+  body.box(paint.white, [0.08, ROOF - 0.35, 1.38], [back + 0.04, 0.3, 0], { round: 0.03 });
   body.box(paint.white, [0.09, 0.78, 1.38], [front - 0.03, 0.3, 0], { round: 0.03 });
   body.box(paint.white, [0.5, 0.07, 1.34], [front - 0.24, 1.06, 0], {
     rotate: [0, 0, -0.35],

@@ -1,7 +1,7 @@
 import { Group, Mesh, MeshStandardMaterial, Shape } from 'three';
 import { clamp, Model } from '../kit';
 import { paint } from '../palette';
-import { PRAM, SPACING } from '../rides';
+import { HANDLE, PRAM, SPACING } from '../rides';
 import { bush, pane, roundTree } from '../scenery';
 import { StationModel } from '../station';
 
@@ -39,9 +39,9 @@ const pram = () => {
   for (const side of [-0.2, 0.2]) {
     m.peg(paint.beech, 0.018, [0.46, 0.22, side], [1.02, 0.56, side], { bare: 1 });
     m.peg(paint.beech, 0.018, [1.1, 0.22, side], [0.54, 0.56, side], { bare: 1 });
-    m.peg(paint.beech, 0.02, [0.5, 0.6, side], [0.31, 0.93, side], { bare: 1 });
+    m.peg(paint.beech, 0.02, [0.5, 0.6, side], [HANDLE[0], HANDLE[1] - 0.01, side], { bare: 1 });
   }
-  m.peg(paint.walnut, 0.03, [0.31, 0.94, -0.24], [0.31, 0.94, 0.24]);
+  m.peg(paint.walnut, 0.022, [...HANDLE, -0.24], [...HANDLE, 0.24]);
   return m.build();
 };
 

@@ -1,15 +1,10 @@
-import { Group, PlaneGeometry, SphereGeometry } from 'three';
+import { Group, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { crankAt, GRIP, SEAT } from './bicycle';
-import { clamp, mix, Model, ramp } from './kit';
+import { clamp, mix, Model, ramp, Triple } from './kit';
 import { paint } from './palette';
-
-const THIGH = 0.36;
-const SHIN = 0.36;
-const ANKLE = 0.075;
-const HIP = 0.78;
-const SHOULDER = 0.4;
-const UPPER_ARM = 0.23;
-const FOREARM = 0.22;
+import { HANDLE } from './rides';
 
 export type Stride = {
   // Strides taken so far, one stride is two steps
@@ -24,296 +19,151 @@ export type Stride = {
   ride: number;
 };
 
-type Point = [number, number];
+export type Figure = Awaited<ReturnType<typeof createFigure>>;
 
-// Where the middle joint of a two-part limb ends up, bending forwards for 1 and backwards for -1
-const joint = ([ax, ay]: Point, [bx, by]: Point, upper: number, lower: number, bend: 1 | -1) => {
-  const distance = Math.min(Math.hypot(bx - ax, by - ay), upper + lower - 0.0001);
-  const along = (upper ** 2 - lower ** 2 + distance ** 2) / (2 * distance);
-  const out = Math.sqrt(Math.max(0, upper ** 2 - along ** 2)) * bend;
-  const [ux, uy] = [(bx - ax) / distance, (by - ay) / distance];
-  return [ax + ux * along - uy * out, ay + uy * along + ux * out] as Point;
+// Behind the ankle, where a step begins, and the middle of a closed fist: from the wrist to the
+// fingers and out of the palm
+const HEEL = -0.05;
+const FIST = [0.088, 0.03];
+const MUG = { radius: 0.043, height: 0.1, handle: 0.026 };
+
+// How far the joints of the fingers are closed, and those of the thumb: first to the palm, then
+// around whatever the hand holds
+const HANDS = {
+  loose: { fingers: [0.35, 0.45, 0.25], thumb: [0.25, 0, 0] },
+  running: { fingers: [0.9, 1.2, 0.7], thumb: [0.7, 0.3, 0.3] },
+  bar: { fingers: [1.05, 1.2, 0.75], thumb: [0.8, 0.65, 0.65] },
+  mug: { fingers: [1, 1.45, 0.9], thumb: [0.55, 0.3, 0.3] },
+};
+type Hand = (typeof HANDS)[keyof typeof HANDS];
+
+const X = new Vector3(1, 0, 0);
+const Y = new Vector3(0, 1, 0);
+const Z = new Vector3(0, 0, 1);
+const vector = (...at: Triple) => new Vector3(...at);
+const about = (axis: Vector3, angle: number) => new Quaternion().setFromAxisAngle(axis, angle);
+
+// The turn that points x along `along` and y as close to `beside` as it goes
+const frame = (along: Vector3, beside: Vector3) => {
+  const x = along.clone().normalize();
+  const z = x.clone().cross(beside).normalize();
+  return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, z.clone().cross(x), z));
 };
 
-const bone = (part: Group, [ax, ay]: Point, [bx, by]: Point) => {
-  part.position.set(ax, ay, part.position.z);
-  part.rotation.z = Math.atan2(bx - ax, ay - by);
+// The part of a turn that goes around `axis`
+const twist = (turn: Quaternion, axis: Vector3) => {
+  const along = axis.dot(vector(turn.x, turn.y, turn.z));
+  return new Quaternion(axis.x * along, axis.y * along, axis.z * along, turn.w).normalize();
 };
 
-// Something worn on the skull: pushed out by `thickness`, and in under the skin where there is none.
-// Directions are those of a unit sphere: x to the nose, y to the crown, z to the ears.
-const worn = (thickness: (x: number, y: number, z: number) => number) => {
-  const geometry = new SphereGeometry(1, 96, 56);
-  const { position } = geometry.attributes;
-  for (let i = 0; i < position.count; i++) {
-    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
-    const out = thickness(x, y, z);
-    position.setXYZ(i, x * (0.196 + out), y * (0.216 + out), z * (0.188 + out));
-  }
-  geometry.computeVertexNormals();
-  return geometry;
-};
+const lerpHand = (a: Hand, b: Hand, t: number): Hand => ({
+  fingers: a.fingers.map((angle, i) => mix(angle, b.fingers[i], t)),
+  thumb: a.thumb.map((angle, i) => mix(angle, b.thumb[i], t)),
+});
 
-// How far a spot is inside the hairline: temples, sideburns, over the ears, down to the nape
-const hairline = (x: number, y: number) => {
-  const front = mix(0.14, 0.46, ramp(y, -0.05, 0.4)) + Math.max(0, y - 0.56) * 3.6;
-  const below = mix(-0.1, -0.52, ramp(-x, 0.15, 0.75));
-  return Math.min(front - x, y - below);
-};
-
-const createHead = (beanie: boolean) => {
-  const head = new Model();
-  const skull = [0.02, 0.17, 0] as const;
-  head.turned(paint.skinDark, [0.062, 0.07, 0.16], [0, -0.13, 0]);
-  head.ball(paint.skin, 0.2, [...skull], { scale: [0.98, 1.08, 0.94] });
-  // Stubble: a thin shell around the jaw
-  head.add(
-    new SphereGeometry(0.2, 32, 20, Math.PI * 0.42, Math.PI * 1.16, Math.PI * 0.6, Math.PI * 0.4),
-    '#e0a67c',
-    [0.022, 0.168, 0],
-    { scale: [0.99, 1.09, 0.95] },
-  );
-  head.ball(paint.skin, 0.036, [0.222, 0.165, 0], { scale: [1.1, 1, 0.85] });
-  for (const side of [-1, 1]) {
-    head.ball(paint.skinDark, 0.042, [-0.005, 0.165, side * 0.188], { scale: [0.8, 1.15, 0.5] });
-    head.ball(paint.ink, 0.0185, [0.187, 0.205, side * 0.073]);
-    head.peg(paint.hairDark, 0.011, [0.184, 0.262, side * 0.046], [0.163, 0.256, side * 0.104]);
-  }
-
-  // The mouth is painted on: a strip between two curves that follows the jaw and stands out by a hair
-  const lips = (color: string, half: number, over: number, under: number, out: number) => {
-    const strip = new PlaneGeometry(2, 1, 20, 4);
-    const { position } = strip.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const u = position.getX(i);
-      const full = Math.sqrt(1 - u * u);
-      const y = 0.071 + 0.021 * u * u + mix(-under, over, position.getY(i) + 0.5) * full;
-      const z = -u * half;
-      const around = Math.sqrt(1 - ((y - 0.168) / 0.218) ** 2 - (z / 0.19) ** 2);
-      position.setXYZ(i, 0.022 + 0.198 * around + out, y, z);
-    }
-    strip.computeVertexNormals();
-    head.add(strip, color, [0, 0, 0]);
+// His bones were modelled without a turn of their own, in the axes of this world: he faces x, y is
+// up and his right hand is at z. All turns below are away from that pose and seen from outside.
+const createSkeleton = (model: Object3D) => {
+  const bones = new Map<string, Object3D>();
+  const rest = new Map<string, Vector3>();
+  model.updateMatrixWorld(true);
+  const collect = (bone: Object3D) => {
+    bones.set(bone.name, bone);
+    rest.set(bone.name, bone.getWorldPosition(vector(0, 0, 0)));
+    bone.children.forEach(collect);
   };
-  lips('#b5664f', 0.064, 0.01, 0.02, 0.001);
-  lips(paint.white, 0.053, 0.004, 0.011, 0.002);
+  const root = model.getObjectByName('hips')!;
+  collect(root);
 
-  // Short back and sides, thinning out towards the hairline
-  head.add(
-    worn((x, y) => clamp(hairline(x, y) * 0.22, -0.015, 0.011)),
-    '#d2a250',
-    [...skull],
-  );
-  if (beanie) {
-    // Knitted: ribs all the way up, and the rim turned over
-    const knit = (x: number, z: number) => Math.cos(Math.atan2(z, x) * 24);
-    const over = (x: number, y: number) => y - 0.2 - 0.24 * x;
-    head.add(
-      worn(
-        (x, y, z) =>
-          mix(-0.02, 0.026 + 0.03 * ramp(y, 0.4, 1), ramp(over(x, y), -0.02, 0.02)) +
-          0.003 * knit(x, z) * ramp(y, 1, 0.8),
-      ),
-      paint.blue,
-      [...skull],
-    );
-    head.add(
-      worn((x, y, z) => {
-        const rim = Math.min(over(x, y), 0.34 - over(x, y));
-        return mix(-0.02, 0.04 + 0.005 * knit(x, z), ramp(rim, -0.03, 0.07));
-      }),
-      '#33689f',
-      [...skull],
-    );
-    return head;
-  }
-  // Longer on top, parted on one side and combed over to the other. It grows out of the sides, no step.
-  head.add(
-    worn((x, y, z) => {
-      const parting = 1 - 0.75 * ramp(z, 0.3, 0.46);
-      const volume = (0.034 + 0.016 * ramp(x, -0.5, 0.6)) * parting;
-      const strands = 0.0022 * Math.sin((z + 0.5 * x * x) * 26) * ramp(y, 0.4, 0.8);
-      const edge = Math.min(hairline(x, y) * 0.3, (y - 0.42) * 0.13);
-      return clamp(edge, -0.015, volume + strands);
-    }),
-    paint.hair,
-    [...skull],
-  );
-  return head;
-};
-
-export const createFigure = () => {
-  const root = new Group();
-  const body = new Group();
-  root.add(body);
-
-  const torso = new Model();
-  torso.lathe(
-    paint.polo,
-    [
-      [0, -0.03],
-      [0.14, -0.03],
-      [0.158, 0],
-      [0.166, 0.1],
-      [0.172, 0.24],
-      [0.166, 0.34],
-      [0.135, 0.41],
-      [0.075, 0.45],
-      [0, 0.455],
-    ],
-    [0, 0, 0],
-    { scale: [0.92, 1, 1.06] },
-  );
-  torso.ring(paint.poloDark, 0.083, 0.024, [0.012, 0.448, 0], {
-    rotate: [Math.PI / 2, 0.16, 0],
-    scale: [1, 1, 1.3],
-  });
-  torso.box(paint.poloDark, [0.012, 0.13, 0.036], [0.148, 0.28, 0], { rotate: [0, 0, 0.12] });
-  torso.ball(paint.white, 0.0085, [0.158, 0.375, 0]);
-  torso.ball(paint.white, 0.0085, [0.163, 0.325, 0]);
-  body.add(torso.build());
-
-  // A beanie flattens the hair, so he has a second head for the winter
-  const [head, winterHead] = [false, true].map((beanie) => {
-    const part = createHead(beanie).build();
-    part.position.set(0.012, 0.515, 0);
-    part.scale.setScalar(1.12);
-    body.add(part);
-    return part;
-  });
-
-  const backpack = new Model()
-    .box(paint.red, [0.17, 0.4, 0.29], [-0.235, 0.05, 0], { round: 0.07 })
-    .box('#93291e', [0.05, 0.17, 0.2], [-0.325, 0.08, 0], { round: 0.022 })
-    .ring('#93291e', 0.036, 0.01, [-0.235, 0.47, 0])
-    .peg(paint.butter, 0.008, [-0.354, 0.165, -0.06], [-0.354, 0.165, 0.06]);
-  for (const side of [-1, 1]) {
-    backpack.tube(
-      '#93291e',
-      [
-        [-0.16, 0.4, side * 0.1],
-        [-0.02, 0.452, side * 0.108],
-        [0.11, 0.39, side * 0.112],
-        [0.15, 0.25, side * 0.112],
-        [0.09, 0.13, side * 0.14],
-        [-0.12, 0.1, side * 0.15],
-      ],
-      0.018,
-    );
-  }
-  const pack = backpack.build();
-  body.add(pack);
-
-  // On his back, where no swinging arm comes past
-  const satchel = new Model()
-    .box(paint.oak, [0.1, 0.22, 0.3], [-0.215, -0.03, 0], { round: 0.03 })
-    .box(paint.walnut, [0.112, 0.12, 0.312], [-0.217, 0.085, 0], { round: 0.03 })
-    .ball(paint.butter, 0.014, [-0.274, 0.1, 0])
-    .tube(
-      paint.walnut,
-      [
-        [-0.19, 0.16, 0.13],
-        [-0.03, 0.12, 0.182],
-        [0.11, 0.19, 0.112],
-        [0.164, 0.285, 0],
-        [0.115, 0.395, -0.088],
-        [0, 0.452, -0.108],
-        [-0.12, 0.38, -0.1],
-        [-0.19, 0.19, -0.11],
-      ],
-      0.013,
-    );
-  const bag = satchel.build();
-  body.add(bag);
-
-  const scarf = new Model()
-    .ring(paint.butter, 0.105, 0.046, [0.012, 0.455, 0], { rotate: [Math.PI / 2, 0.1, 0] })
-    .box(paint.butter, [0.05, 0.26, 0.085], [0.135, 0.19, 0.075], {
-      round: 0.02,
-      rotate: [0.1, 0, 0.1],
-    })
-    .build();
-  body.add(scarf);
-
-  const limb = (color: string, top: number, bottom: number, length: number, z: number) => {
-    const part = new Model()
-      .lathe(
-        color,
-        [
-          [0, top * 0.95],
-          [top * 0.7, top * 0.68],
-          [top, 0],
-          [mix(top, bottom, 0.6), -length * 0.6],
-          [bottom, -length],
-          [bottom * 0.7, -length - bottom * 0.7],
-          [0, -length - bottom],
-        ].reverse() as [number, number][],
-        [0, 0, 0],
-      )
-      .build();
-    part.position.z = z;
-    root.add(part);
-    return part;
+  const turns = new Map<string, Quaternion>();
+  const above = (name: string) => bones.get(name)!.parent!.name;
+  // Whatever is not turned itself goes with the bone above it
+  const turnOf = (name: string): Quaternion =>
+    turns.get(name) ?? (name === 'hips' ? new Quaternion() : turnOf(above(name)));
+  const spotOf = (name: string): Vector3 => {
+    if (name === 'hips') return root.position.clone();
+    const parent = above(name);
+    const offset = bones.get(name)!.position.clone();
+    return offset.applyQuaternion(turnOf(parent)).add(spotOf(parent));
   };
 
-  const shoe = (z: number) => {
-    const part = new Model()
-      .box(paint.white, [0.235, 0.085, 0.115], [0.045, -0.055, 0], { round: 0.04 })
-      .box(paint.white, [0.12, 0.09, 0.105], [-0.005, -0.03, 0], { round: 0.04 })
-      .box(paint.oak, [0.24, 0.032, 0.118], [0.045, -0.075, 0], { round: 0.014 })
-      .build();
-    part.position.z = z;
-    root.add(part);
-    return part;
+  return {
+    root,
+    turn: (name: string, turn: Quaternion) => turns.set(name, turn),
+    turnOf,
+    spotOf,
+    between: (from: string, to: string) => rest.get(to)!.clone().sub(rest.get(from)!),
+    apply: () => {
+      for (const [name, bone] of bones) {
+        const turn = turns.get(name);
+        if (!turn) continue;
+        bone.quaternion.copy(turn);
+        if (name !== 'hips') bone.quaternion.premultiply(turnOf(above(name)).clone().invert());
+      }
+    },
+    // Fingers bend from wherever the hand is
+    bend: (name: string, turn: Quaternion) => bones.get(name)!.quaternion.copy(turn),
   };
+};
+type Skeleton = ReturnType<typeof createSkeleton>;
 
-  const legs = [0.082, -0.082].map((z) => ({
-    z,
-    thigh: limb(paint.denim, 0.092, 0.075, THIGH, z),
-    shin: limb(paint.denim, 0.074, 0.062, SHIN - 0.045, z),
-    foot: shoe(z),
-  }));
-  const pelvis = new Model()
-    .ball(paint.denim, 0.15, [0, 0, 0], { scale: [0.94, 0.72, 1.1] })
-    .build();
-  root.add(pelvis);
+// Two bones and the joint between them, which points to `bends`
+const createLimb = (
+  { between, turn, turnOf, spotOf }: Skeleton,
+  [top, middle, end]: [string, string, string],
+  [topHalf, middleHalf]: [string, string],
+  bends: Vector3,
+) => {
+  const [upper, lower] = [between(top, middle), between(middle, end)];
+  const [long, short] = [upper.length(), lower.length()];
+  const hinge = (along: Vector3, towards: Vector3) => towards.clone().cross(along).normalize();
+  const still = [upper, lower].map((bone) => frame(bone, hinge(bone, bends)).invert());
 
-  const arms = [0.205, -0.205].map((z) => {
-    const upper = limb(paint.skin, 0.045, 0.043, UPPER_ARM, z);
-    upper.add(
-      new Model()
-        .turned(paint.polo, [0.072, 0.074, 0.19], [0, -0.17, 0], { edge: 0.03 })
-        .ball(paint.polo, 0.074, [0, 0.012, 0])
-        .ring(paint.poloDark, 0.068, 0.0085, [0, -0.16, 0], { rotate: [Math.PI / 2, 0, 0] })
-        .build(),
-    );
-    const lower = limb(paint.skin, 0.043, 0.036, FOREARM - 0.03, z);
-    lower.add(
-      new Model().ball(paint.skin, 0.052, [0, -FOREARM, 0], { scale: [1, 1.1, 0.8] }).build(),
-    );
-    return { upper, lower, z };
-  });
+  return {
+    lengths: [long, short],
+    reach: (to: Vector3, towards: Vector3) => {
+      const from = spotOf(top);
+      const line = to.clone().sub(from);
+      const distance = Math.min(line.length(), long + short - 0.0005);
+      line.normalize();
+      const along = (long ** 2 - short ** 2 + distance ** 2) / (2 * distance);
+      const out = Math.sqrt(Math.max(0, long ** 2 - along ** 2));
+      const side = towards.clone().addScaledVector(line, -towards.dot(line)).normalize();
+      const joint = line.clone().multiplyScalar(along).addScaledVector(side, out);
+      const axis = hinge(line, side);
+      turn(top, frame(joint, axis).multiply(still[0]));
+      turn(middle, frame(line.multiplyScalar(distance).sub(joint), axis).multiply(still[1]));
+      // The skin of a joint follows half way between its two bones
+      const before = turnOf(topHalf.startsWith('groin') ? 'hips' : `clavicle${top.at(-1)}`);
+      turn(topHalf, before.clone().slerp(turnOf(top), 0.5));
+      turn(middleHalf, turnOf(top).clone().slerp(turnOf(middle), 0.5));
+    },
+  };
+};
 
-  // Built around the fist, which closes on the handle, so that it can be kept level from there
-  const mug = new Model()
-    .turned(paint.white, [0.066, 0.058, 0.135], [0.112, -0.062, 0], { edge: 0.012 })
-    .turned(paint.walnut, [0.054, 0.054, 0.01], [0.112, 0.066, 0])
-    .ring(paint.white, 0.046, 0.012, [0.036, 0.004, 0], { scale: [1, 1.4, 1] })
-    .build();
-  mug.position.y = -FOREARM;
-  arms[1].lower.add(mug);
+const createLeg = (skeleton: Skeleton, side: 1 | -1) => {
+  const name = (bone: string) => `${bone}${side > 0 ? 'R' : 'L'}`;
+  const { turn, spotOf, between } = skeleton;
+  const limb = createLimb(
+    skeleton,
+    [name('thigh'), name('shin'), name('foot')],
+    [name('groin'), name('knee')],
+    X,
+  );
+  const ankle = spotOf(name('foot')).y;
+  const ball = between(name('foot'), name('toe')).x;
 
-  const leg = (
-    phase: number,
-    { gait, run, ride }: Stride,
-    hip: Point,
-    stand: number,
-    part: (typeof legs)[0],
-  ) => {
+  // Where the ankle goes when the foot rolls over a spot on its sole, `at` in front of the ankle
+  const roll = (at: number, tilt: number): [number, number] => [
+    at - at * Math.cos(tilt) - ankle * Math.sin(tilt),
+    ankle * Math.cos(tilt) - at * Math.sin(tilt),
+  ];
+
+  return (phase: number, { gait, run, ride }: Stride) => {
     // When the bicycle stops, the foot on our side goes down to hold it up
-    const down = part === legs[0] ? 1 - gait : 0;
+    const down = side > 0 ? 1 - gait : 0;
     const at = ((phase % 1) + 1) % 1;
-    const reach = mix(0.27, 0.43, run);
+    const reach = mix(0.3, 0.43, run);
     const swinging = at > 0.5;
     const q = swinging ? (at - 0.5) * 2 : at * 2;
 
@@ -321,88 +171,215 @@ export const createFigure = () => {
     const x = swinging
       ? mix(-reach, reach, (1 - Math.cos(Math.PI * q)) / 2)
       : mix(reach, -reach, q);
-    const lift = swinging
-      ? Math.sin(Math.PI * q) * mix(0.09, 0.26, run) + (1 - q) * 0.06
-      : Math.max(0, q - 0.75) * 0.24;
+    const lift = swinging ? Math.sin(Math.PI * q) * mix(0.05, 0.24, run) : 0;
     const tilt = swinging
       ? mix(-0.6, 0.28, q)
       : q < 0.2
         ? mix(0.28, 0, q * 5)
         : -Math.max(0, q - 0.75) * 2.4;
+    const [rolledX, rolledY] = roll(tilt > 0 ? HEEL : ball, tilt);
 
+    // The ball of the foot is on the pedal, and the heel comes up behind it
     const [px, py] = crankAt(phase);
-    const pedal: Point = [px - 0.02, py + ANKLE + 0.02];
-    const ankle: Point = [
-      mix(mix(stand, x, gait), mix(pedal[0], 0.04, down), ride),
-      mix(ANKLE + lift * gait, mix(pedal[1], ANKLE, down), ride),
-    ];
-    const knee = joint(hip, ankle, THIGH, SHIN, 1);
-    bone(part.thigh, hip, knee);
-    bone(part.shin, knee, ankle);
-    part.foot.position.set(ankle[0], ankle[1], 0);
-    part.foot.rotation.z = tilt * gait * (1 - ride);
-    // Out to the side, clear of the pedal
-    const aside = down * ride * 0.16;
-    part.thigh.rotation.x = part.shin.rotation.x = -aside;
-    part.shin.position.z = part.z + (hip[1] - knee[1]) * aside;
-    part.foot.position.z = part.z + (hip[1] - ankle[1]) * aside;
-  };
+    const pedalling = -0.18 + 0.14 * Math.sin(phase * 2 * Math.PI);
+    const [pedalX, pedalY] = roll(ball, pedalling);
+    const [tiptoeX, tiptoeY] = roll(ball, -0.35);
 
-  const arm = (
-    phase: number,
-    { gait, run, push, ride }: Stride,
-    shoulder: Point,
-    { upper, lower }: (typeof arms)[0],
-    raised: number,
-  ) => {
-    const swing = Math.cos(phase * 2 * Math.PI) * gait;
-    const angle = 0.06 + swing * mix(0.44, 0.82, run);
-    const bend = mix(0.2, 0.55, gait) + run * gait * 0.9 + swing * 0.22;
-    const free = (a: number, [x, y]: Point, length: number): Point => [
-      x + Math.sin(a) * length,
-      y - Math.cos(a) * length,
-    ];
-    const freeHand = free(angle + bend, free(angle, shoulder, UPPER_ARM), FOREARM);
-    const held: Point = [
-      mix(shoulder[0] + mix(0.33, 0.25, raised), GRIP[0], ride),
-      mix(shoulder[1] - mix(0.24, 0.12, raised), GRIP[1], ride),
-    ];
-    const hold = Math.max(push, raised, ride);
-    const hand: Point = [mix(freeHand[0], held[0], hold), mix(freeHand[1], held[1], hold)];
-    const elbow = joint(shoulder, hand, UPPER_ARM, FOREARM, -1);
-    bone(upper, shoulder, elbow);
-    bone(lower, elbow, hand);
+    limb.reach(
+      vector(
+        mix(
+          mix(side * 0.03, x + rolledX, gait),
+          mix(px - ball + pedalX, 0.05 + tiptoeX, down),
+          ride,
+        ),
+        mix(mix(ankle, lift + rolledY, gait), mix(py + 0.012 + pedalY, tiptoeY, down), ride),
+        side * (mix(0.105, 0.09, gait) + down * ride * 0.13),
+      ),
+      vector(1, 0, side * mix(0.1, 0.16, ride)),
+    );
+
+    const outwards = about(Y, -side * mix(0.16, 0.06, Math.max(gait, ride)));
+    const pitch = mix(tilt * gait, mix(pedalling, -0.35, down), ride);
+    // Only the heel comes up at first: the toes stay on the ground
+    const flat = mix(swinging ? 1 - clamp(q * 4) : 1, down, ride);
+    turn(name('foot'), outwards.clone().multiply(about(Z, pitch)));
+    turn(name('toe'), outwards.multiply(about(Z, mix(pitch, Math.max(0, pitch), flat))));
   };
+};
+
+const createArm = (skeleton: Skeleton, side: 1 | -1) => {
+  const name = (bone: string) => `${bone}${side > 0 ? 'R' : 'L'}`;
+  const { turn, turnOf, spotOf, between, bend } = skeleton;
+  const limb = createLimb(
+    skeleton,
+    [name('upper'), name('fore'), name('hand')],
+    [name('shoulder'), name('elbow')],
+    vector(-1, 0, 0),
+  );
+  const [upper, lower] = limb.lengths;
+  const forearm = between(name('fore'), name('hand')).normalize();
+
+  // The hand as it was modelled: where the fingers point, where the thumb is, and the palm
+  const fingers = between(name('hand'), name('finger3-1')).normalize();
+  const thumbwards = between(name('finger5-1'), name('finger2-1'));
+  thumbwards.addScaledVector(fingers, -thumbwards.dot(fingers)).normalize();
+  const palmOf = (along: Vector3, thumb: Vector3) =>
+    along.clone().cross(thumb).multiplyScalar(-side).normalize();
+  const palm = palmOf(fingers, thumbwards);
+  const still = frame(fingers, thumbwards).invert();
+
+  const closing = thumbwards.clone().multiplyScalar(side);
+  // He was modelled with his fingers spread
+  const together = [2, 3, 4, 5].map((finger) => {
+    const along = between(name(`finger${finger}-1`), name(`finger${finger}-3`));
+    along.addScaledVector(palm, -along.dot(palm)).normalize();
+    return new Quaternion().slerp(new Quaternion().setFromUnitVectors(along, fingers), 0.75);
+  });
+  const thumb = between(name('finger1-1'), name('finger1-3')).normalize();
+  const opposing = thumb.clone().cross(palm.clone().addScaledVector(thumbwards, -0.55)).normalize();
+
+  // The wrist of a fist that is closed around `at`
+  const holding = (at: Vector3, along: Vector3, thumbSide: Vector3) => ({
+    wrist: at
+      .clone()
+      .addScaledVector(along, -FIST[0])
+      .addScaledVector(palmOf(along, thumbSide), -FIST[1]),
+    turn: frame(along, thumbSide).multiply(still),
+  });
+  const onBar = ([x, y]: readonly [number, number], z: number, slope: number) =>
+    holding(
+      vector(x, y, side * z),
+      vector(Math.cos(slope), Math.sin(slope), 0),
+      vector(0, 0, -side),
+    );
+
+  return (phase: number, { gait, run, push, ride }: Stride, cup: number) => {
+    const shoulder = spotOf(name('upper'));
+    const swing = Math.cos(phase * 2 * Math.PI) * gait;
+    const angle = 0.02 + swing * mix(0.4, 0.6, run) - run * gait * 0.18;
+    const elbow = angle + mix(0.22, 0.4, gait) + run * gait * 1.1 + swing * mix(0.2, 0.1, run);
+    const hangs = (a: number, aside: number, length: number) =>
+      vector(Math.sin(a), -Math.cos(a), side * aside)
+        .normalize()
+        .multiplyScalar(length);
+    const wrist = shoulder
+      .clone()
+      .add(hangs(angle, 0.19, upper))
+      .add(hangs(elbow, mix(0.06, -0.12, gait * (0.4 + run)), lower));
+    const elbowOut = vector(-1, 0, side * 0.3);
+
+    const bars = [
+      { ...onBar(HANDLE, 0.15, -0.35), held: push },
+      { ...onBar(GRIP, 0.205, -0.45), held: ride },
+    ];
+    for (const bar of bars) {
+      wrist.lerp(bar.wrist, bar.held);
+      elbowOut.lerp(vector(-0.7, -0.5, side * 0.7), bar.held);
+    }
+    // In front of his chest, the handle upright in his fist
+    const mug = vector(0.27, -0.13, side * 0.05).add(shoulder);
+    const towardsMug = vector(0.86, 0.06, -side * 0.5).normalize();
+    const drinking = holding(mug, towardsMug, Y);
+    wrist.lerp(drinking.wrist, cup);
+    elbowOut.lerp(vector(-0.5, -0.8, side * 0.45), cup);
+
+    limb.reach(wrist, elbowOut);
+
+    const hand = turnOf(name('fore')).clone();
+    for (const bar of bars) hand.slerp(bar.turn, bar.held);
+    hand.slerp(drinking.turn, cup);
+    turn(name('hand'), hand);
+    // The forearm turns with the hand, the more the closer to the wrist
+    const along = turnOf(name('fore')).clone();
+    const wristTurn = twist(along.clone().invert().multiply(hand), forearm);
+    turn(name('twist'), along.multiply(new Quaternion().slerp(wristTurn, 0.5)));
+
+    const closed = lerpHand(
+      lerpHand(lerpHand(HANDS.loose, HANDS.running, run * gait), HANDS.bar, Math.max(push, ride)),
+      HANDS.mug,
+      cup,
+    );
+    closed.fingers.forEach((angle, joint) => {
+      together.forEach((beside, i) => {
+        const curl = about(closing, angle);
+        bend(name(`finger${i + 2}-${joint + 1}`), joint ? curl : curl.multiply(beside));
+      });
+    });
+    closed.thumb.forEach((angle, joint) => {
+      bend(name(`finger1-${joint + 1}`), joint ? about(closing, -angle) : about(opposing, angle));
+    });
+    return { mug, palm: palmOf(towardsMug, Y) };
+  };
+};
+
+export const createFigure = async (file: ArrayBuffer) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const { scene: model } = await loader.parseAsync(file, '');
+  const root = new Group();
+  root.add(model);
+  model.traverse((part) => {
+    if (!(part instanceof Mesh)) return;
+    part.castShadow = part.receiveShadow = true;
+    // He is always on the screen, and his bones take him out of the box he was modelled in
+    part.frustumCulled = false;
+  });
+  const worn = (name: string) => model.getObjectByName(name)!;
+
+  const skeleton = createSkeleton(model);
+  const hipHeight = skeleton.root.position.y;
+  const [rightLeg, leftLeg] = [createLeg(skeleton, 1), createLeg(skeleton, -1)];
+  const [rightArm, leftArm] = [createArm(skeleton, 1), createArm(skeleton, -1)];
+
+  // The handle is at 0, so that it can be put in his fist
+  const { radius, height, handle } = MUG;
+  const middle = radius + handle;
+  const mug = new Model()
+    .turned(paint.white, [radius, radius * 0.9, height], [middle, -height / 2, 0], { edge: 0.008 })
+    .turned(paint.walnut, [radius * 0.84, radius * 0.84, 0.006], [middle, height / 2 - 0.004, 0])
+    .ring(paint.white, handle, 0.0065, [handle * 0.7, 0, 0], { scale: [1, 1.25, 1] })
+    .build();
+  root.add(mug);
 
   const pose = (stride: Stride, cup: number) => {
     const { phase, gait, run, ride } = stride;
+    const beat = Math.cos(phase * 2 * Math.PI) * gait * (1 - ride);
     // Highest when one leg passes under him, lowest with both feet on the ground
-    const bob = -Math.cos(phase * 4 * Math.PI) * mix(0.016, 0.05, run) * gait;
-    const hip: Point = [0, mix(HIP + bob - 0.03 * gait, SEAT, ride)];
-    const lean = -mix(0.03 * gait + 0.16 * run * gait, 0.14 + 0.1 * run, ride);
+    const bob = -Math.cos(phase * 4 * Math.PI) * mix(0.016, 0.045, run) * gait;
+    const lean = -mix(0.03 * gait + 0.16 * run * gait, 0.16 + 0.1 * run, ride);
+    skeleton.root.position.set(
+      0,
+      mix(hipHeight - 0.004 + bob - mix(0.024, 0.055, run) * gait, SEAT, ride),
+      // His weight goes to the leg he stands on
+      Math.sin(phase * 2 * Math.PI) * 0.012 * gait * (1 - ride),
+    );
 
-    body.position.set(0, hip[1], 0);
-    body.rotation.z = lean;
-    body.rotation.y = Math.cos(phase * 2 * Math.PI) * 0.12 * gait * (1 - ride);
-    head.rotation.y = winterHead.rotation.y = -body.rotation.y;
-    head.rotation.z = winterHead.rotation.z = -lean * 0.7;
-    pelvis.position.set(0, hip[1], 0);
+    // The hips go with the leg in front, the shoulders with the arm
+    const upright = (yaw: number, tilt: number) => about(Y, yaw).multiply(about(Z, lean * tilt));
+    skeleton.turn('hips', upright(beat * 0.08, 0.6));
+    skeleton.turn('spine', upright(beat * 0.01, 0.9));
+    skeleton.turn('chest', upright(-beat * mix(0.07, 0.14, run), 1.1));
+    // He looks up a little, to the reader
+    skeleton.turn('neck', upright(0, 0.8).multiply(about(Z, 0.04)));
+    skeleton.turn('head', upright(0, 0.25).multiply(about(Z, 0.11)));
 
-    leg(phase, stride, hip, 0.03, legs[0]);
-    leg(phase + 0.5, stride, hip, -0.03, legs[1]);
-    const shoulder: Point = [-Math.sin(lean) * SHOULDER, hip[1] + Math.cos(lean) * SHOULDER - 0.03];
-    arm(phase + 0.5, stride, shoulder, arms[0], 0);
-    arm(phase, stride, shoulder, arms[1], cup);
+    rightLeg(phase, stride);
+    leftLeg(phase + 0.5, stride);
+    rightArm(phase + 0.5, stride, 0);
+    const held = leftArm(phase, stride, cup);
+    skeleton.apply();
+
     // Steam-pressed or not, a cup stays level
-    mug.rotation.z = -arms[1].lower.rotation.z;
     mug.visible = cup > 0.5;
+    mug.position.copy(held.mug);
+    mug.rotation.y = Math.atan2(-held.palm.z, held.palm.x);
   };
 
   const dress = (wears: { backpack: boolean; bag: boolean; winter: boolean }) => {
-    pack.visible = wears.backpack;
-    bag.visible = wears.bag;
-    scarf.visible = winterHead.visible = wears.winter;
-    head.visible = !wears.winter;
+    worn('backpack').visible = wears.backpack;
+    worn('bag').visible = wears.bag;
+    worn('winter').visible = wears.winter;
+    // A beanie flattens the hair
+    worn('hair').visible = !wears.winter;
   };
 
   // Turned towards the reader a little when he walks, a little more when he stands
@@ -410,7 +387,8 @@ export const createFigure = () => {
   const face = (direction: number, gait: number, wheels: number) => {
     const open = mix(mix(0.85, 0.42, ramp(gait, 0, 1)), 0, wheels);
     root.rotation.y = mix(-(Math.PI - open), -open, (direction + 1) / 2);
-    head.rotation.y -= direction * wheels * 0.42;
+    const aside = about(Y, -direction * wheels * 0.25);
+    for (const part of ['neck', 'head']) worn(part).quaternion.multiply(aside);
   };
 
   return { object: root, pose, dress, face };

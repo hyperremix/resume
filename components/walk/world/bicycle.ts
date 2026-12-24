@@ -4,14 +4,14 @@ import { paint } from './palette';
 
 type Point = [number, number];
 
-const WHEEL = 0.28;
-const HUBS = [-0.44, 0.52];
-const AXLE: Point = [0.12, 0.28];
-const CRANK = 0.1;
+const WHEEL = 0.32;
+const HUBS = [-0.5, 0.59];
+const AXLE: Point = [0.14, 0.3];
+const CRANK = 0.115;
 
 // Measured from the point on the road below the saddle: his hip when he sits on it, and the handlebar
-export const SEAT = 0.8;
-export const GRIP: Point = [0.36, 0.95];
+export const SEAT = 0.93;
+export const GRIP: Point = [0.42, 1.08];
 // How far one turn of the pedals takes him
 export const GEAR = 2.6;
 
@@ -39,15 +39,15 @@ const pedals = (m: Model, x: number, y: number, z: number) => {
 
 const frame = (m: Model, color: string, x: number, y: number, z: number) => {
   const [rear, front] = HUBS;
-  const saddle: Point = [-0.02, 0.7];
-  const neck: Point = [0.4, 0.66];
+  const saddle: Point = [-0.02, 0.79];
+  const neck: Point = [0.46, 0.75];
   const bars: [Point, Point][] = [
     [AXLE, saddle],
     [AXLE, neck],
-    [[0.02, 0.57], neck],
+    [[0.02, 0.65], neck],
     [AXLE, [rear, WHEEL]],
     [
-      [0.02, 0.57],
+      [0.02, 0.65],
       [rear, WHEEL],
     ],
     [neck, [front, WHEEL]],
@@ -56,7 +56,7 @@ const frame = (m: Model, color: string, x: number, y: number, z: number) => {
   for (const [[ax, ay], [bx, by]] of bars) {
     m.peg(color, 0.019, [x + ax, y + ay, z], [x + bx, y + by, z]);
   }
-  m.box(paint.walnut, [0.24, 0.05, 0.12], [x - 0.04, y + 0.69, z], { round: 0.024 });
+  m.box(paint.walnut, [0.24, 0.05, 0.12], [x - 0.01, y + 0.78, z], { round: 0.024 });
   m.peg(
     paint.slate,
     0.014,

@@ -1,4 +1,5 @@
 import { StationId, stations } from '../stations';
+import { createFigure } from './figure';
 import { StationModel } from './station';
 import { hangar } from './stations/aviation';
 import { axis } from './stations/axis';
@@ -37,9 +38,10 @@ const scenes: Record<StationId, { ground: string; build: StationModel }> = {
 
 const indexOf = (station: StationId) => stations.findIndex(({ id }) => id === station);
 
-export const openWorld = (canvas: HTMLCanvasElement) =>
+export const openWorld = async (canvas: HTMLCanvasElement, figure: ArrayBuffer) =>
   createWorld(
     canvas,
+    await createFigure(figure),
     stations.map(({ id, sky }) => ({ sky, ...scenes[id] })),
     (station) => ({
       backpack: station < indexOf('netlight'),
