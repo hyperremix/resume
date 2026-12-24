@@ -1,6 +1,9 @@
 {
   "metadata": {
-    "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt."
+    "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt.",
+    "cvTitle": "CV",
+    "pdfTitle": "CV för utskrift",
+    "previewAlt": "Fredrik som 3D-figur på en väg, bredvid två CV: ett med anteckningar i rött, ett för utskrift."
   },
   "name": "Fredrik Pettersson",
   "headline": "Jag har haft <mark>de flesta jobben</mark> inom mjukvara. I\u00a0dag leder jag dem som gör dem.",

@@ -2,7 +2,7 @@ import { ExperienceBody } from '@/components/custom/experience-body';
 import { MonthRange, PeriodDetail } from '@/components/custom/period';
 import { SiteFooter } from '@/components/custom/site-footer';
 import { SiteHeader } from '@/components/custom/site-header';
-import { experiences } from '@/experience';
+import { findExperience } from '@/experience';
 import { TExperience } from '@/experience/TExperience';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -18,11 +18,9 @@ export const Route = createFileRoute('/$locale/experiences/$slug')({
 });
 
 function Experience() {
-  const { slug: experienceSlug } = Route.useParams();
+  const { slug } = Route.useParams();
   const { from } = Route.useSearch();
-  const experience = experiences
-    .flatMap((experience) => [experience, ...(experience.subExperiences ?? [])])
-    .find(({ slug }) => slug === experienceSlug);
+  const experience = findExperience(slug);
 
   return (
     <div className={cn('mx-auto max-w-6xl px-5 sm:px-8', from !== 'walk' && 'red-pen')}>

@@ -16,6 +16,11 @@ export const experiences = [
   LundUniversityExperience,
 ];
 
+export const findExperience = (slug?: string): TExperience | undefined =>
+  experiences
+    .flatMap((experience) => [experience, ...(experience.subExperiences ?? [])])
+    .find((experience) => experience.slug === slug);
+
 export const topSkills = [
   Skill.TypeScript,
   Skill.React,

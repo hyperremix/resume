@@ -1,3 +1,4 @@
+import { findExperience } from '@/experience';
 import { translations } from '@/i18n';
 import { isLocale, loadMessages, localizedPathname, locales, TLocale } from '@/i18n/routing';
 import { createIsomorphicFn } from '@tanstack/react-start';
@@ -9,6 +10,28 @@ import { IntlProvider, Messages, createTranslator } from 'use-intl';
 const getOrigin = createIsomorphicFn()
   .server(() => getRequestUrl({ xForwardedHost: true, xForwardedProto: true }).origin)
   .client(() => window.location.origin);
+
+const getPageTitle = (
+  t: ReturnType<typeof createTranslator<Messages>>,
+  { routeId, params }: { routeId: string; params: { locale?: string; slug?: string } },
+) => {
+  switch (routeId) {
+    case '/$locale/_stage/walk':
+      return t(translations.home.versions.walk.title);
+    case '/$locale/cv':
+      return t(translations.metadata.cvTitle);
+    case '/$locale/pdf':
+      return t(translations.metadata.pdfTitle);
+    case '/$locale/experiences/$slug': {
+      const experience = findExperience(params.slug);
+      if (!experience) return;
+
+      // The years tell the two summers at CDON apart
+      const years = new Set([experience.from, experience.to].map((date) => date?.slice(0, 4)));
+      return `${t(experience.title)} ${[...years].join('–')}`;
+    }
+  }
+};
 
 export const Route = createFileRoute('/$locale')({
   beforeLoad: ({ params }) => {
@@ -24,19 +47,38 @@ export const Route = createFileRoute('/$locale')({
     if (!loaderData) return {};
 
     const t = createTranslator<Messages>({ locale: params.locale, messages: loaderData.messages });
+    const { origin } = loaderData;
+    const page = matches[matches.length - 1];
+    const pageTitle = getPageTitle(t, page);
+    const title = pageTitle
+      ? `${pageTitle} | ${t(translations.name)}`
+      : `${t(translations.name)} | ${t(translations.role)}`;
+    const description = t(translations.metadata.description);
 
     return {
       meta: [
-        { title: t(translations.name) },
-        { name: 'description', content: t(translations.metadata.description) },
+        { title },
+        { name: 'description', content: description },
+        { property: 'og:title', content: title },
+        { property: 'og:description', content: description },
+        { property: 'og:type', content: 'website' },
+        {
+          property: 'og:url',
+          content: `${origin}${localizedPathname(page.pathname, params.locale as TLocale)}`,
+        },
+        { property: 'og:image', content: `${origin}/preview.jpg` },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: t(translations.metadata.previewAlt) },
+        { name: 'twitter:card', content: 'summary_large_image' },
       ],
       links: [
         ...locales.map((locale) => ({
           rel: 'alternate',
           hrefLang: locale,
-          href: `${loaderData.origin}${localizedPathname(matches[matches.length - 1].pathname, locale)}`,
+          href: `${origin}${localizedPathname(page.pathname, locale)}`,
         })),
-        { rel: 'alternate', hrefLang: 'x-default', href: `${loaderData.origin}/` },
+        { rel: 'alternate', hrefLang: 'x-default', href: `${origin}/` },
       ],
     };
   },

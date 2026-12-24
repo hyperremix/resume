@@ -1,6 +1,9 @@
 {
   "metadata": {
-    "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt."
+    "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt.",
+    "cvTitle": "Lebenslauf",
+    "pdfTitle": "Lebenslauf zum Drucken",
+    "previewAlt": "Fredrik als 3D-Figur auf einem Weg, neben zwei Lebensläufen: einer mit Notizen in Rot, einer zum Drucken."
   },
   "name": "Fredrik Pettersson",
   "headline": "Ich habe <mark>die meisten Jobs</mark> in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
