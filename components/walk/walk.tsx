@@ -51,7 +51,7 @@ export const Walk = ({
 }) => {
   const track = useRef<HTMLDivElement>(null);
   const still = useStill();
-  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
+  const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end start'] });
   const smooth = useSpring(scrollYProgress, {
     stiffness: 320,
     damping: 36,
@@ -104,17 +104,22 @@ export const Walk = ({
     // The road keeps its length while he waits, only out of reach
     <div className={cn(choosing && 'h-dvh overflow-clip still:h-auto')}>
       <div
-        ref={track}
         className="walk relative still:h-auto!"
         style={{ height: `calc(var(--step) * ${last - WAITING} + 100dvh)` }}
       >
-        {/* Where the page has to be scrolled to for the sheets and for each station */}
-        <div className="walk-stop absolute top-0 still:hidden" />
+        {/* The way itself, without the screen at its end. That one grows when a phone hides its address bar,
+            and he would take a step back. */}
+        <div
+          ref={track}
+          className="absolute top-0 still:hidden"
+          style={{ height: `calc(var(--step) * ${last - WAITING})` }}
+        />
+        {/* Where the page has to be scrolled to for each station */}
         {stations.map(({ id }, index) => (
           <div
             key={id}
             id={id}
-            className="walk-stop absolute still:hidden"
+            className="absolute still:hidden"
             style={{ top: `calc(var(--step) * ${index - WAITING})` }}
           />
         ))}

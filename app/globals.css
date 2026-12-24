@@ -208,17 +208,6 @@
     font-size: var(--type);
   }
 
-  /* A thumb flick settles on a station instead of between two */
-  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-    html:has(.walk) {
-      scroll-snap-type: y proximity;
-    }
-
-    .walk-stop {
-      scroll-snap-align: start;
-    }
-  }
-
   .walk-bubble {
     width: max-content;
     padding: 0.5rem 0.9rem;
