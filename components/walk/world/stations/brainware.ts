@@ -1,4 +1,5 @@
 import { Group, Mesh, MeshStandardMaterial, SphereGeometry } from 'three';
+import { icon } from '../icons';
 import { clamp, mix, Model, ramp } from '../kit';
 import { paint } from '../palette';
 import { bush, roundTree, townhouse } from '../scenery';
@@ -154,6 +155,15 @@ export const brainware: StationModel = ({ model, glass }) => {
   });
   m.sawn(paint.red, teeth, 0.05, [wx, wy, wz + 0.01], { bevel: 0.01 });
   m.disc(paint.butter, 0.105, 0.03, [wx, wy, wz + 0.035]);
+
+  // The logo above them both, beside his speech bubble and whole on a phone
+  const [bx, by, bz] = [3.28, 2.68, -2.5];
+  for (const dx of [-0.6, 0.6]) m.box(paint.ink, [0.07, 3, 0.07], [bx + dx, -0.1, bz - 0.06]);
+  m.box(paint.white, [1.66, 0.72, 0.08], [bx, by, bz], { round: 0.03 });
+  // Such thin letters stay flat: most of their depth is inside the board
+  icon(m, 'brainware', '#fbb615', 1.48, [bx, by + 0.36, bz - 0.025]);
+  icon(m, 'brainwareDot', '#000000', 1.48, [bx, by + 0.36, bz - 0.025]);
+  icon(m, 'brainwareGroup', '#85878c', 1.48, [bx, by + 0.36, bz - 0.025]);
 
   // The licence key
   const [kx, kz] = [4.75, -1.75];

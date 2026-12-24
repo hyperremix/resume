@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { icon } from '../icons';
 import { Model } from '../kit';
 import { paint } from '../palette';
 import { bush, doll, pane, roundTree } from '../scenery';
@@ -33,24 +34,11 @@ export const tchibo: StationModel = ({ model, glass }) => {
     );
   }
 
-  // The cup on the roof
-  m.turned(paint.white, [0.95, 0.8, 0.09], [x - 0.4, 2.03, z], { edge: 0.03 });
-  m.lathe(
-    paint.white,
-    [
-      [0, 0],
-      [0.36, 0],
-      [0.58, 0.28],
-      [0.68, 0.82],
-      [0.62, 0.82],
-      [0.56, 0.7],
-      [0, 0.7],
-    ],
-    [x - 0.4, 2.1, z],
-  );
-  m.turned(paint.walnut, [0.57, 0.57, 0.02], [x - 0.4, 2.8, z]);
-  m.ring(paint.white, 0.23, 0.065, [x + 0.42, 2.52, z]);
-  bean(m, x - 0.42, 2.46, z + 0.53, 0.19, 0.5);
+  // The logo on the roof, clear of his speech bubble and whole on a phone
+  const [lx, ly, lz] = [x - 1.03, 2.46, z + 0.62];
+  for (const dx of [-0.46, 0.46]) m.box(paint.ink, [0.07, 0.6, 0.07], [lx + dx, 1.98, lz - 0.06]);
+  m.box('#003976', [1.5, 1.2, 0.08], [lx, ly, lz], { round: 0.03 });
+  icon(m, 'tchibo', '#e0bf78', 1.25, [lx, ly + 0.6, lz + 0.04]);
 
   // Hamburg behind it all: the concert hall, the church everybody calls Michel, a harbour crane
   const skyline = model();
@@ -82,14 +70,14 @@ export const tchibo: StationModel = ({ model, glass }) => {
   }
   skyline.turned('#5f8a86', [0.12, 0.46, 0.55], [mx, 4.34, mz]);
   skyline.turned('#5f8a86', [0.01, 0.09, 1.1], [mx, 4.86, mz]);
-  const [hx, hz] = [3, -12];
+  const [hx, hz] = [1.4, -12];
   for (const dx of [-0.5, 0.5])
     skyline.peg(paint.red, 0.09, [hx + dx, 0, hz], [hx + dx * 0.5, 3.4, hz]);
   skyline.box(paint.red, [4.2, 0.18, 0.3], [hx + 0.7, 3.4, hz], { round: 0.03 });
   skyline.peg(paint.red, 0.06, [hx, 3.5, hz], [hx, 4.4, hz]);
   skyline.peg(paint.ink, 0.02, [hx, 4.4, hz], [hx + 2.7, 3.55, hz]);
-  skyline.peg(paint.ink, 0.02, [hx + 2.2, 3.4, hz], [hx + 2.2, 2, hz]);
-  skyline.box(paint.blue, [0.9, 0.42, 0.4], [hx + 2.2, 1.6, hz], { round: 0.02 });
+  skyline.peg(paint.ink, 0.02, [hx + 2.2, 3.4, hz], [hx + 2.2, 2.95, hz]);
+  skyline.box(paint.blue, [0.9, 0.42, 0.4], [hx + 2.2, 2.6, hz], { round: 0.02 });
   const hamburg = skyline.build();
   hamburg.scale.setScalar(0.74);
   hamburg.position.set(0.9, 0, -3);
@@ -156,23 +144,6 @@ export const tchibo: StationModel = ({ model, glass }) => {
   drum.position.set(x - 0.85, 0.86, z + 1.02);
   object.add(drum);
 
-  const steam = [-0.24, 0.02, 0.28].map((dx, i) => {
-    const wisp = new Model()
-      .tube(
-        paint.white,
-        Array.from({ length: 7 }, (_, k) => [
-          Math.sin(k * 1.3) * 0.08,
-          k * 0.13 * (1 + (i % 2) * 0.3),
-          0,
-        ]),
-        0.035,
-      )
-      .build();
-    wisp.position.set(x - 0.4 + dx, 2.95, z);
-    object.add(wisp);
-    return wisp;
-  });
-
   const robot = new Group();
   robot.add(
     new Model()
@@ -200,7 +171,6 @@ export const tchibo: StationModel = ({ model, glass }) => {
       drum.rotation.z = -t * 12;
       robot.position.set(3.95 + Math.sin(t * 7) * 0.35, 0, -1.15);
       robot.rotation.y = -0.5 + Math.sin(t * 9) * 0.25;
-      steam.forEach((wisp, i) => wisp.scale.set(1, 0.8 + Math.sin(t * 16 + i * 2) * 0.22, 1));
     },
   };
 };
