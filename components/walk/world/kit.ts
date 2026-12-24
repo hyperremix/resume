@@ -23,7 +23,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-// A toy box of turned and sawn parts. One unit is about a metre; Fredrik is 1.7 of them tall.
+// A toy box of turned and sawn parts. One unit is about a metre; Fredrik is 1.8 of them tall.
 export type Triple = [number, number, number];
 
 type Placement = {

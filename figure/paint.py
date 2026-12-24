@@ -4,7 +4,7 @@ import bpy
 import numpy as np
 
 import makehuman as mh
-from clothes import Surface, ease
+from clothes import ease
 
 
 def rgb(code):
@@ -51,168 +51,56 @@ def noise(p, seed=0):
     return total
 
 
-SKIN = rgb("#cf9b80")
-BLOND, STRAW, ROOTS = rgb("#c4a06c"), rgb("#e5cea0"), rgb("#86683f")
-SIDES = rgb("#a38258")
-BEARD, BROWS, LIPS = rgb("#7d5636"), rgb("#8b5f38"), rgb("#c06a5c")
+SKIN, STUBBLE = rgb("#eab08a"), rgb("#d6a578")
+BLOND, SHADE, BROWS = rgb("#e6bd72"), rgb("#cfa562"), rgb("#a27950")
+INK, LINE = rgb("#1d2233"), rgb("#6b3426")
 
 
-class Face:
-    """Where things are in his face: x forwards, y up, z to his right."""
+def flat(colour, rough, deep=0.35):
+    """One colour all over, a little darker where less light gets in."""
 
-    def __init__(self, person, skull, skin, brows):
-        self.photo = Photo("skins/young_caucasian_male/young_lightskinned_male_diffuse.png", 2)
-        self.brow_photo, self.brows = Photo("eyebrows/eyebrow009/eyebrow009.png", 32), brows
-        self.skull, self.eyes, self.skin = skull, person.eyes, Surface(skin)
-        self.eye = person.eyes.mean(0)
-        uv = {v: t for f in skin.faces for v, t in f}
-        flat = skin.uvs[[uv[v] for v in range(len(skin.verts))]]
-        lips = skin.verts[self.lips(flat) > 0.6]
-        self.mouth, self.half = lips.mean(0), np.abs(lips[:, 2]).max()
-        self.corner = lips[np.abs(lips[:, 2]).argmax()]
-        front = skin.verts[(np.abs(skin.verts[:, 2]) < 0.012) & (skin.verts[:, 0] > self.mouth[0] - 0.05)]
-        nose = front[(front[:, 1] < self.eye[1]) & (front[:, 1] > self.mouth[1])]
-        self.nose = nose[nose[:, 0].argmax()]
-        self.chin = front[(front[:, 0] > self.mouth[0] - 0.02) & (front[:, 1] < self.mouth[1])][:, 1].min()
+    def painter(t, skull):
+        return colour * shut(t.open, deep), np.full(len(t.at), rough), 0.0
 
-    def lid(self, eye):
-        """The lower edge of the lid over an eye, as anyone in front of him sees it: z and y."""
-        found = []
-        for z in eye[2] + np.linspace(-1.4, 1.4, 57) * self.ball:
-            for y in eye[1] + np.linspace(0.9, -0.7, 81) * self.ball:
-                deep = self.ball**2 - (y - eye[1]) ** 2 - (z - eye[2]) ** 2
-                hit = self.skin.hit(np.array([eye[0] + 0.08, y, z]), np.array([-1.0, 0, 0]))
-                if deep > 0 and (hit is None or hit[0][0] < eye[0] + deep**0.5):
-                    found.append((z, y))
-                    break
-        return np.array(found).T
-
-    def lips(self, flat):
-        colour = self.photo.at(flat)
-        near = (flat[:, 0] > 0.885) & (flat[:, 0] < 0.932) & (np.abs(flat[:, 1] - 0.485) < 0.036)
-        return ease(colour[:, 0] - colour[:, 1], 0.27, 0.36) * near
-
-
-def skin(t, face):
-    photo = face.photo.at(t.flat)[:, :3]
-    x, y, z = t.at.T
-    head = y > 1.43
-    grow = face.skull.inside(t.at) if head.any() else np.zeros(len(x))
-    grow = np.where(head, grow, -1)
-
-    # The photo gives the small differences on his hands and arms; his face is one even colour
-    usual = np.array([0.905, 0.705, 0.575])
-    shade = np.clip(photo / usual, 0.55, 1.12) ** 0.9
-    colour = SKIN * np.where(head[:, None], 1, shade)
-
-    def spot(where, size, side=False):
-        d = np.stack([x, y, np.abs(z) if side else z], 1) - where
-        return np.exp(-((d / size) ** 2).sum(1))
-
-    # Sunburnt where the sun gets first
-    m, e, n = face.mouth, face.eye, face.nose
-    red = 0.75 * spot(n, [0.02, 0.016, 0.014])
-    red += 0.6 * spot([e[0], m[1] + 0.036, 0.042], [0.05, 0.017, 0.021], True)
-    red += 0.3 * spot([e[0] + 0.01, e[1] + 0.05, 0], [0.05, 0.02, 0.045])
-    red += 0.7 * ease(np.abs(z), 0.081, 0.092) * head * (y > m[1])
-    colour = mix(colour, colour * [1.0, 0.83, 0.79], np.clip(red, 0, 1))
-
-    lips = face.lips(t.flat)
-    colour = mix(colour, LIPS, lips * 0.75)
-    inside = ease(photo[:, 0] - photo[:, 1], 0.36, 0.42) * (lips == 0) * head
-    colour = mix(colour, rgb("#4d1f1c"), inside)
-
-    # Stubble: from the sideburns down along the jaw, over the chin and the lip
-    grain = noise(t.at * 900, 1) * 0.6 + noise(t.at * 420, 2) * 0.5
-    ear = face.skull.ear
-    s = np.clip((x - ear[0] - 0.02) / (face.corner[0] - ear[0] - 0.02), 0, 1)
-    edge = np.interp(s, [0, 0.12, 0.45, 0.8, 1], [e[1] - 0.004, e[1] - 0.022, m[1] + 0.012, m[1] + 0.004, m[1] - 0.002])
-    beard = ease(edge - y, -0.007, 0.011) * ease(x - ear[0], 0.012, 0.024) * ease(y, face.chin - 0.03, face.chin - 0.006)
-    beard *= 1 - 0.75 * ease(-t.normal[:, 1], 0.62, 0.95)
-    full = 0.62 + 0.38 * np.maximum(ease(face.half * 1.25 - np.abs(z), 0, 0.012) * (y < m[1]), ease(0.05 - np.abs(z), 0, 0.02) * (y < m[1] - 0.012))
-    beard = beard * full
-    lip = ease(face.half * 1.12 - np.abs(z), -0.004, 0.008) * ease(y, m[1] + 0.001, m[1] + 0.006) * ease(n[1] - 0.01 - y, -0.003, 0.004)
-    lip *= x > face.corner[0] - 0.004
-    # It runs around the corners of the mouth
-    around = ease(0.0095 - np.hypot(np.abs(z) - face.half - 0.006, (y - m[1] + 0.006) * 0.55), -0.004, 0.005) * (x > face.corner[0] - 0.012)
-    beard = np.maximum.reduce([beard, lip * 0.95, around * 0.35]) * (1 - np.clip(lips * 1.6, 0, 1)) * (1 - inside) * head
-    colour = mix(colour, BEARD, beard * 0.42)
-
-    # Brows, in the shape of MakeHuman's
-    near = np.nonzero(head & (np.abs(y - e[1] - 0.018) < 0.03) & (x > e[0]) & (np.abs(z) < 0.075))[0]
-    hairs = np.zeros(len(x))
-    uv = {v: k for f in face.brows.mesh.faces for v, k in f}
-    for i in near:
-        at, _, which, far = face.brows.nearest(t.at[i])
-        if far < 0.007:
-            share = face.brows.share(at, which)
-            flat = share @ face.brows.mesh.uvs[[uv[v] for v in face.brows.triangles[which]]] / share.sum()
-            hairs[i] = face.brow_photo.at(flat[None])[0, 3]
-    colour = mix(colour, BROWS, ease(hairs, 0.08, 0.26) * 0.9)
-
-    # Lashes: one dark line along the upper lids, thicker on the outside
-    for eye in face.eyes:
-        across, edge = face.lid(eye)
-        above = y - np.interp(z, across, edge)
-        out = np.clip((z - eye[2]) * np.sign(eye[2]) / face.ball, -1, 1)
-        thick = 0.0019 + 0.0006 * out
-        line = ease(thick - above, 0, 0.0008) * ease(above, -0.004, -0.003) * (x > eye[0])
-        line *= ease(z, across[0] - 0.003, across[0]) * ease(-z, -across[-1] - 0.003, -across[-1])
-        colour = mix(colour, rgb("#3a2418"), line * 0.95)
-
-    # Hair starts softly, one by one
-    root = ease(grow + 0.0022 * grain, -0.005, 0.004)
-    strands = noise(np.stack([x * 150, y * 330, z * 150], 1), 3) * 0.7 + noise(t.at * 45, 8) * 0.15 + grain * 0.3
-    short = mix(SIDES, STRAW, ease(strands, 0, 1.2) * 0.4)
-    short = mix(short, ROOTS, ease(-strands, 0, 1.2) * 0.6)
-    short = mix(short, BLOND * (1 + 0.1 * strands[:, None]), ease(y - e[1], 0.015, 0.075) * 0.85)
-    colour = mix(colour, short, root * 0.94)
-
-    rough = np.where(head, 0.58, 0.62) + 0.12 * root + 0.06 * beard - 0.16 * lips
-    height = (0.0002 * grain * beard + 0.0004 * strands * root) * head
-
-    # Below the knees it is a sock
-    sock = y < 0.4
-    ribs = np.cos(np.arctan2(x, np.abs(z) - 0.115) * 26)
-    colour[sock] = (rgb("#d9d4c6") * (0.94 + 0.06 * ribs[:, None]))[sock]
-    rough[sock], height[sock] = 0.95, 0
-    return colour * shut(np.where(head, t.open, 0.5 + 0.5 * t.open), 0.5), rough, height
+    return painter
 
 
 def shut(open, deep):
-    """Darker where little light gets in."""
     return (1 - deep * np.clip(1 - open, 0, 1) ** 1.3)[:, None]
 
 
-def eyes(t, face):
-    colour, rough = np.tile(rgb("#efe8df"), (len(t.at), 1)), np.full(len(t.at), 0.2)
-    for eye in face.eyes:
-        d = t.at - eye
-        mine = np.linalg.norm(d, axis=1) < face.ball * 1.3
-        d = d / face.ball - [0, 0.04, 0]  # He looks up a little, at whoever reads this
-        out = np.where(d[:, 0] > 0, np.hypot(d[:, 1], d[:, 2]), 9)
-        # Lighter towards the bottom, as if light falls through it, with a dark edge
-        iris = mix(rgb("#50697a"), rgb("#9db6c2"), ease(-d[:, 1], -0.25, 0.45))
-        iris = mix(iris, rgb("#2b4253"), ease(out, 0.45, 0.6))
-        c = mix(rgb("#efe8df"), iris, ease(0.6 - out, -0.02, 0.03))
-        c = mix(c, rgb("#14161c"), ease(0.29 - out, -0.02, 0.02))
-        # The lid throws a shadow, and a window shines in it
-        c = c * (1 - 0.35 * ease(d[:, 1], 0.2, 0.6)[:, None])
-        c = mix(c, np.ones(3), ease(0.13 - np.hypot(d[:, 1] - 0.2, d[:, 2] + 0.2), -0.015, 0.02))
-        colour[mine] = c[mine]
+def skin(t, skull):
+    x, y, z = t.at.T
+    colour, rough, _ = flat(SKIN, 0.55)(t, skull)
+    # Below the knees it is a sock
+    sock = y < 0.4
+    ribs = np.cos(np.arctan2(x, np.abs(z) - 0.115) * 26)
+    colour[sock] = (rgb("#d9d4c6") * (0.94 + 0.06 * ribs[:, None]) * shut(t.open, 0.5))[sock]
+    rough[sock] = 0.95
     return colour, rough, 0.0
 
 
-def teeth(t, face):
-    """One white band; every tooth on its own looks grim at this size."""
-    colour = rgb("#fbf4ea") * (1 - 0.3 * ease(np.abs(t.at[:, 2]), 0.012, 0.03))[:, None]
-    return colour, np.full(len(t.at), 0.3), 0.0
+def face(t, skull):
+    """The skin of his head, with his stubble as one soft shape."""
+    return mix(SKIN, STUBBLE, skull.stubble(t.at)) * shut(t.open, 0.35), np.full(len(t.at), 0.55), 0.0
+
+
+eyes = flat(INK, 0.1, 0)
+brows = flat(BROWS, 0.6, 0.2)
+smile = flat(LINE, 0.5, 0)
+hair = flat(BLOND, 0.5, 0.55)
+
+
+def sides(t, skull):
+    """Darker the shorter it is."""
+    long = ease(t.at[:, 1], skull.ear[1], skull.top - 0.02)
+    return mix(SHADE, BLOND, long) * shut(t.open, 0.4), np.full(len(t.at), 0.55), 0.0
 
 
 POLO, POLO_DARK = rgb("#0b7a4f"), rgb("#075c3b")
 
 
-def polo(t, face, dark=0.0):
+def polo(t, skull, dark=0.0):
     weave = noise(t.at * 260, 5) * 0.5 + noise(t.at * 30, 6) * 0.5
     colour = mix(POLO, POLO_DARK, dark) * (1 + 0.05 * weave[:, None])
     height = np.zeros(len(t.at))
@@ -225,7 +113,7 @@ def polo(t, face, dark=0.0):
     return colour * shut(t.open, 0.4), np.full(len(t.at), 0.86), height + 0.0002 * weave
 
 
-def buttons(t, face):
+def buttons(t, skull):
     return np.tile(rgb("#efe9dc"), (len(t.at), 1)), np.full(len(t.at), 0.35), 0.0
 
 
@@ -234,7 +122,7 @@ class Denim:
         self.photo = Photo("clothes/male_casualsuit06/male_casualsuit06_diffuse.png", 4)
         self.bumps = Photo("clothes/male_casualsuit06/male_casualsuit06_normal.png", 4)
 
-    def __call__(self, t, face):
+    def __call__(self, t, skull):
         photo = self.photo.at(t.flat)[:, :3]
         grey = photo @ [0.3, 0.55, 0.15]
         # The leather patch and the orange thread stay, the blue becomes his
@@ -246,7 +134,7 @@ class Denim:
         return colour * shut(t.open, 0.6), np.full(len(t.at), 0.88), 0.0, slope
 
 
-def shoes(t, face):
+def shoes(t, skull):
     x, y, z = t.at.T
     z = np.abs(z)
     leather = rgb("#ece7da") * (1 + 0.02 * noise(t.at * 90, 7)[:, None])
@@ -270,23 +158,6 @@ def shoes(t, face):
     colour = mix(colour, rgb("#a89f8d"), np.exp(-(((y - 0.0088) / 0.0014) ** 2)) * 0.8)
     colour = mix(colour, rgb("#b98350"), ease(-0.0085 - y, -0.0008, 0.0008))
     return colour * shut(t.open, 0.5), 0.55 + 0.25 * sole, height
-
-
-def hair(p):
-    """Streaks along the sheet: the texture's height runs from the crown (0) to the forehead (1)."""
-    u, v = p.flat.T
-    wide = noise(np.stack([u * 26, v * 2.2], 1), 11)
-    fine = noise(np.stack([u * 95, v * 5], 1), 12)
-    finest = noise(np.stack([u * 60, v * 9], 1), 13)
-    tone = 0.45 * wide + 0.45 * fine + 0.3 * finest
-    colour = mix(BLOND, STRAW, ease(tone, -0.05, 0.75))
-    colour = mix(colour, ROOTS, ease(-tone, 0.05, 0.95) * 0.75)
-    # Lighter where the sun gets, darker at the roots and down the sides
-    colour = mix(colour, STRAW, 0.25 * np.exp(-(((v - 0.72) / 0.16) ** 2)))
-    colour = mix(colour, SIDES * (1 + 0.18 * tone[:, None]), 0.75 * ease(np.abs(u - 0.5), 0.3, 0.5))
-    colour = mix(colour, mix(BLOND, SIDES, 0.4) * (1 + 0.12 * tone[:, None]), 0.85 * ease(-v, -0.32, -0.12))
-    colour = mix(colour, ROOTS, 0.5 * ease(v, 0.955, 1.0))
-    return colour, 0.5 + 0.12 * tone, 0.0007 * tone
 
 
 def zones(u):

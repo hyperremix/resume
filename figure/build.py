@@ -19,7 +19,7 @@ import paint
 import skeleton as sk
 from atlas import Atlas
 from clothes import Surface
-from mesh import Mesh
+from mesh import Mesh, joined
 from person import SKIN, Person
 
 SIZE = 1024
@@ -32,22 +32,12 @@ def part_of(person, group):
     return Mesh(person.verts, [f for f, g in zip(base.faces, base.groups) if g == group], base.uvs, person.weights).tidy()
 
 
-def on_face(low):
-    """Whether that is where the texture of MakeHuman's face starts."""
-    return low[0] > 0.6 and low[1] > 0.14
-
-
-def on_head(mesh, skull):
-    mesh.weights = skull.weigh(mesh.verts)
-    return mesh
-
-
 def bare(person, skin, sleeves):
     """The skin that can be seen, and a little more."""
     of = lambda *names: skin.weights[:, [sk.NAMES.index(n) for n in names]].sum(1)
     x, y, z = skin.verts.T
-    keep = (of("head", "neck") > 0.02) & (y > 1.33) & (np.abs(z) < 0.1)
-    keep |= (x > 0) & (np.abs(z) < 0.075) & (y > 1.25)
+    keep = (y > 1.33) & (y < 1.56) & (np.abs(z) < 0.1)
+    keep |= (x > 0) & (np.abs(z) < 0.075) & (y > 1.25) & (y < 1.4)
     for side in "LR":
         a, b = person.rest[f"upper.{side}"], person.rest[f"fore.{side}"]
         along = (skin.verts - a) @ (b - a) / np.linalg.norm(b - a)
@@ -65,6 +55,15 @@ def tucked(skin, over, deep=0.004):
     near = skin.neighbours()
     covered = np.array([min(covered[i], *(covered[j] for j in near[i])) if near[i] else covered[i] for i in range(len(covered))])
     skin.verts = skin.verts - normals * (covered * deep)[:, None]
+
+
+def plain(skin):
+    """No sinews, knuckles or nails: smoothed, and then plump fingers that go with the round head."""
+    for _ in range(6):
+        skin = skin.smoothed(0.5).smoothed(-0.47)
+    finger, hand = (skin.weights[:, [i for i, n in enumerate(sk.NAMES) if n.startswith(part)]].sum(1) for part in ("finger", "hand"))
+    skin.verts = skin.verts + skin.normals() * (0.004 * finger + 0.002 * hand)[:, None]
+    return skin
 
 
 def openness(mesh, around, reach=0.05, rays=28):
@@ -102,12 +101,12 @@ def fredrik():
     """All parts of him: name → (mesh, texels per metre or size of its picture, painter, which of the models)."""
     person = Person()
     whole = part_of(person, "body")
-    skull = head.Skull(whole, person)
+    skull = head.Skull()
     jeans = clothes.jeans(person)
     polo = clothes.polo(person, whole, jeans)
     shoes, _ = clothes.shoes(person)
     cloth = [polo["shirt"], polo["collar"], polo["bandL"], polo["bandR"], polo["placket"], jeans]
-    worn = head.joined(cloth)
+    worn = joined(cloth)
 
     sleeves = {}
     rims = [r for r in polo["shirt"].rims()]
@@ -117,40 +116,36 @@ def fredrik():
         sleeves[side] = ((polo["shirt"].verts[rim] - a) @ (b - a) / np.linalg.norm(b - a)).mean()
 
     keep = bare(person, whole, sleeves)
-    skin = whole.only(lambda f: keep[f].all())
-    tucked(skin, head.joined([*cloth, shoes]))
-    coat = head.short_sides(skull, whole)
-
-    obj, verts, weights = person.wear("eyes/low-poly/low-poly.mhclo", person.raw)
-    eyes = on_head(Mesh(verts, obj.faces, obj.uvs, weights).tidy(), skull)
-    obj, verts, weights = person.wear("eyebrows/eyebrow009/eyebrow009.mhclo", person.raw)
-    brows = Surface(Mesh(verts, obj.faces, obj.uvs, weights))
-    teeth = on_head(part_of(person, "helper-upper-teeth"), skull)
-    teeth.verts += [0.003, -0.007, 0]  # So that his smile shows them, and no dark gap
-
-    face = paint.Face(person, skull, skin, brows)
-    face.ball = np.median(np.linalg.norm(eyes.verts[eyes.verts[:, 2] > 0] - person.eyes[np.argmax(person.eyes[:, 2])], axis=1))
+    skin = head.neck(plain(whole.only(lambda f: keep[f].all())))
+    tucked(skin, joined([*cloth, shoes]))
+    coat = head.short_sides(skull)
+    bald = skull.inside(skull.form.verts) < 0.012
+    face = skull.form.only(lambda f: bald[f].any())
 
     lay = Surface(worn)
     parts = {
-        "skin": (skin, lambda low: 1000 if on_face(low) else 260 if low[1] < 0.2 else 200, paint.skin, "body"),
-        "eyes": (eyes, 900, paint.eyes, "body"),
-        "teeth": (teeth, 500, paint.teeth, "body"),
+        "skin": (skin, lambda low: 260 if low[1] < 0.2 else 200, paint.skin, "body"),
+        "face": (face, 420, paint.face, "body"),
+        "ears": (head.ears(skull), 300, paint.face, "body"),
+        "eyes": (head.eyes(skull), 300, paint.eyes, "body"),
+        "brows": (head.brows(skull), 200, paint.brows, "body"),
+        "smile": (head.smile(skull), 200, paint.smile, "body"),
+        "sides": (coat, 200, paint.sides, "body"),
         "shirt": (polo["shirt"], 300, paint.polo, "body"),
         "collar": (polo["collar"], 300, lambda t, f: paint.polo(t, f, 0.45), "body"),
         "bandL": (polo["bandL"], 300, lambda t, f: paint.polo(t, f, 0.45), "body"),
         "bandR": (polo["bandR"], 300, lambda t, f: paint.polo(t, f, 0.45), "body"),
         "placket": (polo["placket"], 300, lambda t, f: paint.polo(t, f, 0.45), "body"),
-        "buttons": (head.joined(polo["buttons"]), 300, paint.buttons, "body"),
+        "buttons": (joined(polo["buttons"]), 300, paint.buttons, "body"),
         "jeans": (jeans, 300, paint.Denim(), "body"),
         "shoes": (shoes, 420, paint.shoes, "body"),
-        "hair": (head.joined(head.swept_back(skull)), (200, 260), paint.hair, "hair"),
+        "hair": (head.swept_back(skull), 250, paint.hair, "hair"),
         "backpack": (gear.backpack(lay), (170, 170), paint.backpack, "backpack"),
         "bag": (gear.shoulder_bag(lay), (170, 170), paint.shoulder_bag, "bag"),
-        "beanie": (gear.beanie(skull), (64, 170), paint.beanie, "winter"),
-        "scarf": (gear.scarf(Surface(head.joined([worn, skin]))), (150, 170), paint.scarf, "winter"),
+        "beanie": (gear.beanie(skull, Surface(joined([skull.form, coat]))), (64, 170), paint.beanie, "winter"),
+        "scarf": (gear.scarf(Surface(joined([worn, skin]))), (150, 170), paint.scarf, "winter"),
     }
-    return person, skull, face, parts, coat
+    return person, skull, parts
 
 
 def clothes_hems(shirt):
@@ -158,23 +153,26 @@ def clothes_hems(shirt):
     return [r for r in shirt.rims() if shirt.verts[r][:, 1].mean() < shirt.verts[:, 1].max() - 0.12]
 
 
-def painted(face, parts):
+def painted(skull, parts):
     atlas = Atlas(SIZE, {name: (mesh, density) for name, (mesh, density, *_) in parts.items()})
     body = {n: m for n, (m, _, _, model) in parts.items() if model == "body"}
     hands = body["skin"].weights[:, [i for i, n in enumerate(sk.NAMES) if n[:4] in ("hand", "fing", "twis", "fore")]].sum(1) > 0.4
     still = body["skin"].only(lambda f: not hands[f].any())
-    around = Surface(head.joined([still, *(m for n, m in body.items() if n != "skin")]))
-    alone = Surface(body["skin"])
-    for name, (mesh, _, painter, model) in parts.items():
-        if model == "body":
-            carried = {"open": openness(mesh, around)}
+    drawn = ("eyes", "brows", "smile")
+    without = lambda *names: Surface(joined([m for n, m in {**body, "skin": still}.items() if n not in (*drawn, *names)]))
+    alone, around = Surface(body["skin"]), without()
+    # What goes into something else must not be dark there, that would show next to it
+    own = {"face": without("sides", "skin"), "sides": without("face"), "hair": Surface(joined([body["face"], parts["hair"][0]]))}
+    for name, (mesh, density, painter, _) in parts.items():
+        if not isinstance(density, tuple):
+            carried = {"open": openness(mesh, own.get(name, around))}
             if name == "skin":
                 carried["open"][hands] = openness(mesh, alone, 0.03)[hands]
             if name == "shirt":
                 # What it touches moves away from it when he does
                 carried = {"open": np.maximum(openness(mesh, Surface(mesh), 0.03), 0.6), "hem": hem_distance(mesh)}
             t = atlas.texels(name, **carried)
-            atlas.put(t, *painter(t, face))
+            atlas.put(t, *painter(t, skull))
         else:
             p = atlas.picture(name)
             metres = 0.6 / p.shape[0]
@@ -274,26 +272,18 @@ def model(name, mesh, look, bones):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    person, skull, face, parts, coat = fredrik()
-    atlas = painted(face, parts)
+    person, skull, parts = fredrik()
+    atlas = painted(skull, parts)
     colour, normal, rough = atlas.finished()
     look = material(colour, shrunk(normal, 2), shrunk(rough, 4))
     bones = rig(person)
 
-    hidden = skull.inside(parts["skin"][0].verts) > 0.014
-    high = parts["skin"][0].verts[:, 1] > 1.45
     models = {}
     for name, (mesh, _, _, belongs) in parts.items():
         mesh = atlas.place(name, mesh)
-        if name == "skin":
-            # The short hair lies on the same piece of the texture as his face
-            face_island = next(k for k, (low, *_) in enumerate(atlas.places[name]) if on_face(low))
-            coat = atlas.place(name, coat, np.full(len(coat.uvs), face_island))
-            mesh = mesh.only(lambda f: not (hidden & high)[f].all())
-            models.setdefault(belongs, []).append(coat)
         models.setdefault(belongs, []).append(mesh)
     for name, meshes in models.items():
-        whole = head.joined(meshes)
+        whole = joined(meshes)
         model(name, whole, look, bones)
         print("MODEL", name, len(whole.verts), "vertices", sum(len(f) - 2 for f in whole.faces), "triangles")
         print("TOP", (whole.verts[:, 1].max() + SOLE).round(3))
@@ -304,11 +294,9 @@ def main():
         filepath=out,
         export_format="GLB",
         export_image_format="WEBP",
-        export_image_quality=80,
+        export_image_quality=85,
         export_skins=True,
         export_animations=False,
-        export_meshopt_compression_enable=True,
-        export_meshopt_extension="EXT_meshopt_compression",
     )
     print("SIZE", Path(out).stat().st_size)
 

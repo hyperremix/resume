@@ -10,8 +10,7 @@ import numpy as np
 
 import makehuman as mh
 
-HEIGHT = 1.665  # Barefoot, without hair
-HEAD = 1.17  # The world is a toy box and he is small in it: a slightly larger head keeps his face readable
+HEIGHT = 1.665  # Barefoot, with the head that MakeHuman gives him
 
 FINGERS = [f"finger{f}-{k}" for f in range(1, 6) for k in range(1, 4)]
 

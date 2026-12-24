@@ -130,8 +130,7 @@ def tshirt(person):
 def draped(person, shirt):
     steps = np.linspace(0, 1, drape.STEPS)
     skin = [[v for v, _ in f] for f, g in zip(mh.base().faces, mh.base().groups) if g == "body"]
-    bare = person.bigger_head(person.fit(person.lifelike), person.weights)
-    body = [person.lower(bare, person.weights, t)[: pn.SKIN] for t in steps]
+    body = [person.lower(person.apart, person.weights, t)[: pn.SKIN] for t in steps]
     cloth = [person.lower(shirt.verts, shirt.weights, t) for t in steps]
     # The neck and the ribbed cuffs keep their shape, the rest hangs from them
     height = cloth[0][:, 1]
@@ -252,7 +251,9 @@ def collar(shirt, skin, start, end):
         for _ in range(3 if k < 9 else 1):
             row[1:-1] = row[1:-1] / 2 + (row[:-2] + row[2:]) / 4
         if k > 4:
-            row[:] = [lay.off(p, 0.007) for p in row]
+            for _ in range(3):  # Where the rim of the shirt is near, single spots go astray
+                row[:] = [lay.off(p, 0.007) for p in row]
+                row[1:-1] = row[1:-1] / 2 + (row[:-2] + row[2:]) / 4
     way = tips - rows[-2]
     way /= np.linalg.norm(way, axis=1, keepdims=True)
     rows.append(np.array([lay.at(p, 0.002) for p in tips - way * 0.008]))

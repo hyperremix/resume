@@ -80,7 +80,7 @@ export const createWorld = (
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 9, bottom: -9, near: 1, far: 40 });
   const dome = new HemisphereLight('#dcecff', '#c9a37b', 1.1);
   // The lamp that keeps him company at night
-  const lamp = new PointLight('#ffb56b', 0, 7, 1.4);
+  const lamp = new PointLight('#ffd9b0', 0, 7, 1.4);
   scene.add(sun, sun.target, dome, lamp);
 
   const sky = new Mesh(

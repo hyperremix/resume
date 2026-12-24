@@ -4,7 +4,7 @@ import numpy as np
 
 import skeleton as sk
 from clothes import Surface, ease, grid
-from head import joined
+from mesh import joined
 
 
 def follow(name):
@@ -178,21 +178,31 @@ def shoulder_bag(lay):
     return joined(parts)
 
 
-def beanie(skull):
+def beanie(skull, lay):
     """Knitted, close to the head, with the rim turned over once."""
     columns, ribs = 120, 30
     ways = np.linspace(0, 2 * np.pi, columns, endpoint=False)
     knit = np.cos(ways * ribs)
+
+    def spot(a, rise):
+        way = np.array([np.cos(rise) * np.cos(a), np.sin(rise), np.cos(rise) * np.sin(a)])
+        return lay.hit(skull.centre + way * 0.4, -way)[0], way
+
     # Just over the brows, over the tips of the ears, down to the back of the head
-    low = np.arcsin(np.clip((skull.eyes + 0.026 + 0.015 * np.cos(ways) - skull.centre[1]) / 0.1, -1, 1))
+    front, behind = skull.rim
+    low = np.full(columns, -0.8)
+    high = np.full(columns, 1.2)
+    for _ in range(12):
+        middle = (low + high) / 2
+        above = np.array([spot(a, m)[0][1] for a, m in zip(ways, middle)]) > (front + behind) / 2 + (front - behind) / 2 * np.cos(ways)
+        low, high = np.where(above, low, middle), np.where(above, middle, high)
 
     def ring(up, out, ribbed=1.0):
         points = []
         for a, start, k in zip(ways, low, knit):
             rise = start + (np.pi / 2 - start) * up
-            way = np.array([np.cos(rise) * np.cos(a), np.sin(rise), np.cos(rise) * np.sin(a)])
-            found = skull.surface.hit(skull.centre + way * 0.4, -way)
-            points.append(found[0] + way * (out + 0.0015 * k * ribbed * np.cos(rise) ** 0.5))
+            found, way = spot(a, rise)
+            points.append(found + way * (out + 0.0015 * k * ribbed * np.cos(rise) ** 0.5))
         points = np.array(points)
         for _ in range(3):  # Wool does not follow the ears
             points = points / 2 + (np.roll(points, 2, 0) + np.roll(points, -2, 0)) / 4

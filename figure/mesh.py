@@ -131,3 +131,14 @@ class Mesh:
             mean = np.array([verts[o].mean(0) for o in order])
             verts[free] += (mean - verts)[free] * amount
         return Mesh(verts, self.faces, self.uvs, self.weights)
+
+
+def joined(parts):
+    verts, uvs, faces, weights, v, t = [], [], [], [], 0, 0
+    for p in parts:
+        verts.append(p.verts)
+        uvs.append(p.uvs)
+        weights.append(p.weights)
+        faces += [[(a + v, b + t) for a, b in f] for f in p.faces]
+        v, t = v + len(p.verts), t + len(p.uvs)
+    return Mesh(np.vstack(verts), faces, np.vstack(uvs), np.vstack(weights))

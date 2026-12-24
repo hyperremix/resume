@@ -2,7 +2,7 @@
 
 import numpy as np
 
-GAP = 3  # Texels between two islands
+GAP = 8  # Texels between two islands
 
 
 def islands(mesh):
