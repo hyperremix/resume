@@ -16,10 +16,14 @@ export const experiences = [
   LundUniversityExperience,
 ];
 
+// Together with the projects within them, each of which has a page of its own
+export const experiencesWithPage: TExperience[] = experiences.flatMap((experience) => [
+  experience,
+  ...(experience.subExperiences ?? []),
+]);
+
 export const findExperience = (slug?: string): TExperience | undefined =>
-  experiences
-    .flatMap((experience) => [experience, ...(experience.subExperiences ?? [])])
-    .find((experience) => experience.slug === slug);
+  experiencesWithPage.find((experience) => experience.slug === slug);
 
 export const topSkills = [
   Skill.TypeScript,

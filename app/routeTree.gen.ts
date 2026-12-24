@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LocaleRouteRouteImport } from './routes/$locale/route'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LocaleStageRouteImport } from './routes/$locale/_stage'
 import { Route as LocaleCvRouteImport } from './routes/$locale/cv'
 import { Route as LocalePdfRouteImport } from './routes/$locale/pdf'
@@ -26,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const LocaleRouteRoute = LocaleRouteRouteImport.update({
   id: '/$locale',
   path: '/$locale',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleStageRoute = LocaleStageRouteImport.update({
@@ -61,6 +67,7 @@ const LocaleExperiencesSlugRoute = LocaleExperiencesSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
   '/$locale/walk': typeof LocaleStageWalkRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$locale': typeof LocaleStageIndexRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
   '/$locale/walk': typeof LocaleStageWalkRoute
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$locale': typeof LocaleRouteRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$locale/_stage': typeof LocaleStageRouteWithChildren
   '/$locale/cv': typeof LocaleCvRoute
   '/$locale/pdf': typeof LocalePdfRoute
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$locale'
+    | '/sitemap.xml'
     | '/$locale/cv'
     | '/$locale/pdf'
     | '/$locale/walk'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$locale'
+    | '/sitemap.xml'
     | '/$locale/cv'
     | '/$locale/pdf'
     | '/$locale/walk'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$locale'
+    | '/sitemap.xml'
     | '/$locale/_stage'
     | '/$locale/cv'
     | '/$locale/pdf'
@@ -119,6 +131,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LocaleRouteRoute: typeof LocaleRouteRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/$locale'
       fullPath: '/$locale'
       preLoaderRoute: typeof LocaleRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/_stage': {
@@ -217,6 +237,7 @@ const LocaleRouteRouteWithChildren = LocaleRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LocaleRouteRoute: LocaleRouteRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

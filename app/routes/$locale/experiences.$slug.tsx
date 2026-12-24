@@ -6,7 +6,7 @@ import { findExperience } from '@/experience';
 import { TExperience } from '@/experience/TExperience';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useLocale, useTranslations } from 'use-intl';
 
@@ -14,7 +14,11 @@ export const Route = createFileRoute('/$locale/experiences/$slug')({
   // Which version to go back to, and whose looks to wear
   validateSearch: ({ from }: { from?: unknown }): { from?: 'walk' } =>
     from === 'walk' ? { from } : {},
+  loader: ({ params }) => {
+    if (!findExperience(params.slug)) throw notFound();
+  },
   component: Experience,
+  notFoundComponent: Experience,
 });
 
 function Experience() {
