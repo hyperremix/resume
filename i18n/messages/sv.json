@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Jag har haft <mark>de flesta jobben</mark> inom mjukvara. I dag leder jag dem som gör dem.",
+  "headline": "Jag har haft de flesta jobben inom mjukvara. I dag leder jag dem som gör dem.",
   "role": "Mjukvarugeneralist, Head of Engineering på Tchibo",
   "elevatorPitch": "Jag har byggt mjukvara professionellt sedan 2012, som utvecklare, arkitekt, tech lead, produktägare och engineering manager, mestadels som konsult på Netlight. I dag leder jag engineering-team på Tchibo och hjälper till att föra in AI i hur alla engineering-team där arbetar. Jag jobbar bäst i snabba team med tydliga prioriteringar, och det jag lär mig för jag vidare när jag kan.",
   "profilePictureAriaLabel": "Porträtt av Fredrik Pettersson",
@@ -15,26 +15,24 @@
   "nav": {
     "label": "Webbplats",
     "languages": "Språk",
-    "print": "Utskriftsversion"
+    "print": "Utskriftsversion",
+    "stations": "Stationer",
+    "skills": "Färdigheter",
+    "contact": "Kontakt"
   },
   "home": {
-    "me": "jag",
-    "jobs": {
-      "developer": "utvecklare",
-      "architect": "arkitekt",
-      "techLead": "tech lead",
-      "productOwner": "produktägare",
-      "manager": "manager"
-    },
-    "experienceHeader": "Erfarenhet",
     "topSkillsHeader": "Kärnkompetenser",
     "allSkillsHeader": "Allt jag har arbetat med",
     "languagesHeader": "Språk",
     "builtWith": "Byggd med",
     "sourceCode": "Källkod på GitHub",
     "skillsLead": "Välj en färdighet för att se var jag använt den.",
-    "skillFilter": "Visar var jag använt {skill}.",
-    "clearFilter": "Visa allt"
+    "skillFilter": "Här har jag använt {skill}:",
+    "start": "Scrolla ner och gå med mig.",
+    "crossing": {
+      "title": "Över Östersjön",
+      "text": "2014 packade jag mina saker och flyttade från Sverige till Tyskland."
+    }
   },
   "skillYears": "{years, plural, =0 {under ett år} one {# år} other {# år}}",
   "language": {
@@ -68,7 +66,7 @@
       "glassesRetailer": "Glasögonhandlare",
       "mro": "Flygunderhåll MRO",
       "gambling": "Spel (Lotteri)",
-      "agTech": "AgTech E-handel",
+      "agTech": "AgTech E-\u2060handel",
       "iotSuite": "IoT-svit för smart uppvärmning",
       "parentalLeave": "Föräldraledighet",
       "rideSharing": "Samåkningstjänst",
@@ -170,7 +168,9 @@
     "homeLinkLabel": "All erfarenhet",
     "openPage": "Öppna på egen sida",
     "projectsHeader": "Projekt",
-    "notFound": "Det finns ingen erfarenhet på den här adressen."
+    "notFound": "Det finns ingen erfarenhet på den här adressen.",
+    "more": "Hela historien",
+    "close": "Stäng"
   },
   "skillsHeader": "Färdigheter",
   "skillCategory": {

@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, software generalist and Head of Engineering at Tchibo in Hamburg. Experience, skills and contact."
   },
   "name": "Fredrik Pettersson",
-  "headline": "I have done <mark>most jobs</mark> in software. Today I lead the people doing them.",
+  "headline": "I have done most jobs in software. Today I lead the people doing them.",
   "role": "Software generalist, Head of Engineering at Tchibo",
   "elevatorPitch": "I have built software professionally since 2012, as a developer, architect, tech lead, product owner and engineering manager, most of it as a consultant with Netlight. Today I lead engineering teams at Tchibo and help bring AI into how every engineering team there works. I do my best work in fast-moving teams with clear priorities, and I pass on what I learn whenever I can.",
   "profilePictureAriaLabel": "Portrait of Fredrik Pettersson",
@@ -15,26 +15,24 @@
   "nav": {
     "label": "Site",
     "languages": "Language",
-    "print": "Print version"
+    "print": "Print version",
+    "stations": "Stations",
+    "skills": "Skills",
+    "contact": "Contact"
   },
   "home": {
-    "me": "me",
-    "jobs": {
-      "developer": "developer",
-      "architect": "architect",
-      "techLead": "tech lead",
-      "productOwner": "product owner",
-      "manager": "manager"
-    },
-    "experienceHeader": "Experience",
     "topSkillsHeader": "Top skills",
     "allSkillsHeader": "Everything I have worked with",
     "languagesHeader": "Languages",
     "builtWith": "Built with",
     "sourceCode": "Source on GitHub",
     "skillsLead": "Pick a skill to see where I used it.",
-    "skillFilter": "Showing where I used {skill}.",
-    "clearFilter": "Show everything"
+    "skillFilter": "I used {skill} here:",
+    "start": "Scroll down and walk with me.",
+    "crossing": {
+      "title": "Across the Baltic",
+      "text": "In 2014 I packed up and moved from Sweden to Germany."
+    }
   },
   "skillYears": "{years, plural, =0 {under a year} one {# year} other {# years}}",
   "language": {
@@ -68,7 +66,7 @@
       "glassesRetailer": "Glasses Retailer",
       "mro": "Aviation MRO",
       "gambling": "Gambling (Lottery)",
-      "agTech": "AgTech E-Commerce",
+      "agTech": "AgTech E-\u2060Commerce",
       "iotSuite": "IoT Suite for Smart Heating",
       "parentalLeave": "Parental Leave",
       "rideSharing": "Ride Sharing Service",
@@ -170,7 +168,9 @@
     "homeLinkLabel": "All experience",
     "openPage": "Open on its own page",
     "projectsHeader": "Projects",
-    "notFound": "There is no experience at this address."
+    "notFound": "There is no experience at this address.",
+    "more": "The full story",
+    "close": "Close"
   },
   "skillsHeader": "Skills",
   "skillCategory": {

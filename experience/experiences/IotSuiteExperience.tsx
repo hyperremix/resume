@@ -6,7 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const IotSuiteExperience: TExperience = {
   slug: 'iot-suite',
   title: translations.experience.title.iotSuite,
-  note: { text: translations.experience.note.iotSuite, on: 'title' },
+  note: translations.experience.note.iotSuite,
   from: '2022-11-01',
   to: '2024-06-12',
   icon: <RouterWireless />,

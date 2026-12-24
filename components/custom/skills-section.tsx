@@ -1,11 +1,19 @@
-import { getAllSkills, getMonthsWithSkill, getSortedSkills, topSkills } from '@/experience';
+import {
+  getAllSkills,
+  getMonthsWithSkill,
+  getSortedSkills,
+  skillCovers,
+  topSkills,
+} from '@/experience';
+import { TStation, stations } from '@/components/walk/stations';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { Skill } from '@/skill/Skill';
 import { SkillCategory } from '@/skill/SkillCategory';
 import { skillConfig } from '@/skill/skillConfig';
-import { useTranslations } from 'use-intl';
-import { experienceUsesSkill, useHighlight } from './highlight';
+import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
+import { useLocale, useTranslations } from 'use-intl';
 
 const monthsBySkill = new Map(getSortedSkills().map(({ skill, months }) => [skill, months]));
 
@@ -19,37 +27,40 @@ const skillsByCategory = Object.values(SkillCategory)
   }))
   .filter(({ skills }) => skills.length > 0);
 
+const stopsWith = (skill: Skill): TStation[] =>
+  stations.filter(({ experience }) =>
+    experience?.skills?.some((candidate) => skillCovers(skill, candidate)),
+  );
+
+type Choice = { skill: Skill; picked: boolean; onPick: () => void };
+
 export const SkillsSection = () => {
   const t = useTranslations();
-  const { pinnedSkill, clear } = useHighlight();
+  const [picked, setPicked] = useState<Skill | null>(null);
+  const choice = (skill: Skill): Choice => ({
+    skill,
+    picked: skill === picked,
+    onPick: () => setPicked(skill === picked ? null : skill),
+  });
 
   return (
     <section aria-labelledby="skills">
-      <h2 id="skills" className="font-serif text-3xl leading-tight sm:text-4xl">
+      <h2 id="skills" className="scroll-mt-8 font-serif text-3xl leading-tight sm:text-4xl">
         {t(translations.skillsHeader)}
       </h2>
-      <p className="mt-3 max-w-prose text-muted" aria-live="polite">
-        {pinnedSkill ? (
-          <>
-            {t(translations.home.skillFilter, { skill: pinnedSkill })}{' '}
-            <button
-              type="button"
-              onClick={clear}
-              className="underline decoration-rule underline-offset-4 hover:text-ink touch:-my-3 touch:inline-flex touch:min-h-11 touch:items-center"
-            >
-              {t(translations.home.clearFilter)}
-            </button>
-          </>
-        ) : (
-          t(translations.home.skillsLead)
-        )}
-      </p>
+      {/* Stays in view while the list below scrolls, so the answer is next to the question */}
+      <div
+        className={cn('-mx-2 mt-1 bg-paper px-2 py-2', picked && 'sticky top-0 z-10')}
+        aria-live="polite"
+      >
+        {picked ? <Stops skill={picked} /> : <p>{t(translations.home.skillsLead)}</p>}
+      </div>
 
-      <h3 className="mt-10 font-serif text-xl">{t(translations.home.topSkillsHeader)}</h3>
+      <h3 className="mt-8 font-serif text-xl">{t(translations.home.topSkillsHeader)}</h3>
       <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
         {topSkills.map((skill) => (
           <li key={skill}>
-            <TopSkillButton skill={skill} />
+            <TopSkillButton {...choice(skill)} />
           </li>
         ))}
       </ul>
@@ -66,7 +77,7 @@ export const SkillsSection = () => {
             </dt>
             <dd className="-ml-2 flex flex-wrap gap-1 touch:gap-y-0">
               {skills.map((skill) => (
-                <SkillButton key={skill} skill={skill} />
+                <SkillButton key={skill} {...choice(skill)} />
               ))}
             </dd>
           </div>
@@ -76,36 +87,48 @@ export const SkillsSection = () => {
   );
 };
 
-const useSkillState = (skill: Skill) => {
-  const { activeSkill, hoveredExperience, skillProps } = useHighlight();
-  return {
-    active: activeSkill === skill,
-    lit: hoveredExperience ? experienceUsesSkill(hoveredExperience, skill) : false,
-    props: skillProps(skill),
-  };
+// Links that walk the page back to every stop where he used the skill
+const Stops = ({ skill }: { skill: Skill }) => {
+  const t = useTranslations();
+  const locale = useLocale();
+
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-4 touch:items-center">
+      {t(translations.home.skillFilter, { skill })}
+      {stopsWith(skill).map(({ id, experience }) => (
+        <Link
+          key={id}
+          to="/$locale"
+          params={{ locale }}
+          hash={id}
+          hashScrollIntoView={{ behavior: 'smooth' }}
+          activeProps={{}}
+          className="font-semibold text-accent underline decoration-1 underline-offset-4 touch:inline-flex touch:min-h-11 touch:items-center"
+        >
+          {t(experience!.title)}
+        </Link>
+      ))}
+    </p>
+  );
 };
 
-const buttonStyle = (active: boolean, lit: boolean) =>
+const buttonStyle = (picked: boolean) =>
   cn(
-    'rounded-[3px] border text-left font-sans transition-colors',
-    active
-      ? 'border-accent bg-accent-soft'
-      : lit
-        ? 'border-transparent bg-accent-soft'
-        : 'border-transparent hover:border-rule',
+    'rounded-lg border text-left font-sans transition-colors',
+    picked ? 'border-accent bg-accent-soft' : 'border-transparent hover:border-rule',
   );
 
-const SkillButton = ({ skill }: { skill: Skill }) => {
-  const { active, lit, props } = useSkillState(skill);
+const SkillButton = ({ skill, picked, onPick }: Choice) => {
   const { icon } = skillConfig[skill];
 
   return (
     <button
       type="button"
-      {...props}
+      aria-pressed={picked}
+      onClick={onPick}
       className={cn(
         'inline-flex items-center gap-1.5 px-2 py-1 text-sm touch:min-h-11 touch:min-w-11',
-        buttonStyle(active, lit),
+        buttonStyle(picked),
       )}
     >
       {icon && (
@@ -118,19 +141,19 @@ const SkillButton = ({ skill }: { skill: Skill }) => {
   );
 };
 
-const TopSkillButton = ({ skill }: { skill: Skill }) => {
+const TopSkillButton = ({ skill, picked, onPick }: Choice) => {
   const t = useTranslations();
-  const { active, lit, props } = useSkillState(skill);
   const { icon } = skillConfig[skill];
   const years = Math.round(getMonthsWithSkill(skill) / 12);
 
   return (
     <button
       type="button"
-      {...props}
+      aria-pressed={picked}
+      onClick={onPick}
       className={cn(
         '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 px-2 py-2',
-        buttonStyle(active, lit),
+        buttonStyle(picked),
       )}
     >
       {icon && (

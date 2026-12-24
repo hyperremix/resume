@@ -6,7 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const TchiboExperience: TExperience = {
   slug: 'tchibo',
   title: translations.experience.title.tchibo,
-  note: { text: translations.experience.note.tchibo, on: 'role' },
+  note: translations.experience.note.tchibo,
   from: '2025-05-01',
   icon: <Tchibo />,
   roles: [

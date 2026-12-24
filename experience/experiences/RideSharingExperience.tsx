@@ -6,7 +6,7 @@ import { Skill } from '@/skill/Skill';
 export const RideSharingExperience: TExperience = {
   slug: 'ride-sharing',
   title: translations.experience.title.rideSharing,
-  note: { text: translations.experience.note.rideSharing, on: 'title' },
+  note: translations.experience.note.rideSharing,
   from: '2024-10-22',
   to: '2025-04-01',
   icon: <Van />,

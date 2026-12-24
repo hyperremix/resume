@@ -6,8 +6,8 @@ import { TRole } from './TRole';
 export type TExperience = {
   slug: ExperienceSlug;
   title: string;
-  // The remark written in the margin of the home page, and the part of the entry it marks
-  note: { text: string; on: 'title' | 'role' | 'duration' };
+  // What he says when the walk stops here
+  note: string;
   icon?: ReactNode;
   from: string;
   to?: string;

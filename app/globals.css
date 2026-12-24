@@ -1,16 +1,20 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/literata/opsz.css';
-@import '@fontsource-variable/literata/opsz-italic.css';
-@import '@fontsource-variable/hanken-grotesk';
-@import '@fontsource/nothing-you-could-do/latin-400.css';
+@import '@fontsource/young-serif';
+@import '@fontsource-variable/familjen-grotesk';
 
 /* Touch screens get 44px hit areas; mouse and print layouts stay compact */
 @custom-variant touch (@media screen and (pointer: coarse));
 
+/* The walk: text in two columns on wide screens, and beside the scenery where the screen is low */
+@custom-variant wide (@media (min-aspect-ratio: 6/5));
+@custom-variant short (@media (min-aspect-ratio: 6/5) and (max-height: 32rem));
+
+/* No journey without scripts or on paper: the stations stack instead */
+@custom-variant still (@media (scripting: none), print);
+
 @theme inline {
-  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-hand: 'Nothing You Could Do', cursive;
+  --font-serif: 'Young Serif', Georgia, serif;
+  --font-sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
 
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -23,22 +27,22 @@
 @layer base {
   :root {
     color-scheme: light dark;
-    --paper: #f3f4f1;
-    --ink: #1f2422;
-    --muted: #5f6763;
-    --rule: #d2d6d1;
-    --accent: #8c2f3f;
-    --accent-soft: #ecdfe2;
+    --paper: #f4f8f8;
+    --ink: #1c2a4d;
+    --muted: #55607d;
+    --rule: #ccd6dc;
+    --accent: #0f7a55;
+    --accent-soft: #d5ebe0;
   }
 
   @media (prefers-color-scheme: dark) {
     :root {
-      --paper: #1b211e;
-      --ink: #e7e9e4;
-      --muted: #9ba39e;
-      --rule: #343d38;
-      --accent: #e39aa6;
-      --accent-soft: #3b272c;
+      --paper: #141b36;
+      --ink: #eceffa;
+      --muted: #a3acc9;
+      --rule: #333d61;
+      --accent: #5fcb9f;
+      --accent-soft: #1d4640;
     }
   }
 
@@ -47,18 +51,17 @@
   :root:has(.light-only) {
     color-scheme: light;
     --paper: #ffffff;
-    --ink: #1f2422;
-    --muted: #5f6763;
-    --rule: #d2d6d1;
-    --accent: #8c2f3f;
-    --accent-soft: #ecdfe2;
+    --ink: #1c2a4d;
+    --muted: #55607d;
+    --rule: #ccd6dc;
+    --accent: #0f7a55;
+    --accent-soft: #d5ebe0;
   }
 
   html {
-    font-family: var(--font-serif);
-    font-optical-sizing: auto;
+    font-family: var(--font-sans);
     font-size: 17px;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -91,5 +94,151 @@
   @page {
     size: A4;
     margin: 14mm 16mm;
+  }
+}
+
+@layer components {
+  /* The measures of the walk. The 3D world reads them from here, so the text and the scenery always line up. */
+  .walk {
+    container-type: inline-size;
+
+    /* A metre in the world; Fredrik is just over one and a half of them tall, stations are ten apart */
+    --metre: 9.2svh;
+    --scene: calc(var(--metre) * 10);
+    /* Where the road runs, and where on it he stands */
+    --ground: 83.5svh;
+    --rest: max(4.4rem, 20cqw);
+    /* How much scrolling leads to the next station */
+    --step: 85svh;
+    --pad: 1.25rem;
+    --text: calc(100cqw - 2 * var(--pad));
+    --text-top: 4rem;
+    --type: clamp(1rem, 2svh, 1.5rem);
+  }
+
+  @media (min-aspect-ratio: 6/5) {
+    .walk {
+      --metre: 13svh;
+      --rest: 30cqw;
+      --ground: 82svh;
+      --step: 100svh;
+      --pad: clamp(1.25rem, 4cqw, 4rem);
+      --text: min(100cqw - 2 * var(--pad), 54em);
+      --text-top: 10.5svh;
+    }
+  }
+
+  /* A phone on its side has no sky to spare: the text gets the left half, the walk the right */
+  @media (min-aspect-ratio: 6/5) and (max-height: 32rem) {
+    .walk {
+      --metre: 15svh;
+      --ground: 80svh;
+      --rest: 62cqw;
+      --text: 47cqw;
+      --text-top: 3rem;
+      --type: clamp(0.76rem, 3.4svh, 0.88rem);
+    }
+
+    .walk-text {
+      padding: 0.8em 1.1em 0.9em;
+      border-radius: 1.1rem;
+      background: var(--paper);
+    }
+  }
+
+  /* On the sky everything is ink: greys would drown in the colour */
+  .walk-header {
+    --muted: var(--ink);
+    --rule: color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+
+  .walk-stage {
+    background: linear-gradient(
+      var(--day),
+      color-mix(in oklab, var(--day) 58%, white) var(--ground)
+    );
+
+    @media (prefers-color-scheme: dark) {
+      background: linear-gradient(
+        color-mix(in oklab, var(--day) 7%, #0d1638),
+        color-mix(in oklab, var(--day) 10%, #2a3768) var(--ground)
+      );
+    }
+  }
+
+  .walk-text {
+    font-size: var(--type);
+  }
+
+  /* A thumb flick settles on a station instead of between two */
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:has(.walk) {
+      scroll-snap-type: y proximity;
+    }
+
+    .walk-stop {
+      scroll-snap-align: start;
+    }
+  }
+
+  .walk-bubble {
+    width: max-content;
+    padding: 0.5rem 0.9rem;
+    border-radius: 1.1rem;
+    background: #fffdf8;
+    color: #1c2a4d;
+    font-size: calc(var(--type) * 0.92);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: pre-line;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 1.5rem;
+      border: 0.5rem solid transparent;
+      border-top-color: #fffdf8;
+      border-left-color: #fffdf8;
+
+      @media (scripting: none), print {
+        content: none;
+      }
+    }
+  }
+
+  .walk-button {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: #0f7a55;
+    color: #fff;
+    font-weight: 600;
+
+    &:hover {
+      background: #0a5a3e;
+    }
+  }
+
+  .walk-dialog {
+    margin: auto;
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: min(48rem, calc(100dvh - 1.5rem));
+    border-radius: 1.25rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1rem;
+
+    &::backdrop {
+      background: rgb(12 18 48 / 55%);
+    }
+  }
+
+  html:has(.walk-dialog[open]) {
+    overflow: hidden;
   }
 }

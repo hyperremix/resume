@@ -3,7 +3,7 @@
     "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt."
   },
   "name": "Fredrik Pettersson",
-  "headline": "Ich habe <mark>die meisten Jobs</mark> in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
+  "headline": "Ich habe die meisten Jobs in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie machen.",
   "role": "Software-Generalist, Head of Engineering bei Tchibo",
   "elevatorPitch": "Seit 2012 entwickle ich beruflich Software: als Entwickler, Architekt, Tech Lead, Product Owner und Engineering Manager, die meiste Zeit als Berater bei Netlight. Heute führe ich Engineering-Teams bei Tchibo und helfe dabei, KI in die Arbeit aller Engineering-Teams dort zu bringen. Am besten arbeite ich in schnellen Teams mit klaren Prioritäten, und was ich lerne, gebe ich weiter, wo ich kann.",
   "profilePictureAriaLabel": "Porträt von Fredrik Pettersson",
@@ -15,26 +15,24 @@
   "nav": {
     "label": "Seiten",
     "languages": "Sprache",
-    "print": "Druckversion"
+    "print": "Druckversion",
+    "stations": "Stationen",
+    "skills": "Skills",
+    "contact": "Kontakt"
   },
   "home": {
-    "me": "ich",
-    "jobs": {
-      "developer": "Entwickler",
-      "architect": "Architekt",
-      "techLead": "Tech Lead",
-      "productOwner": "Product Owner",
-      "manager": "Manager"
-    },
-    "experienceHeader": "Erfahrung",
     "topSkillsHeader": "Kernkompetenzen",
     "allSkillsHeader": "Alles, womit ich gearbeitet habe",
     "languagesHeader": "Sprachen",
     "builtWith": "Gebaut mit",
     "sourceCode": "Quellcode auf GitHub",
     "skillsLead": "Wähle eine Fähigkeit, um zu sehen, wo ich sie eingesetzt habe.",
-    "skillFilter": "Zeigt, wo ich {skill} eingesetzt habe.",
-    "clearFilter": "Alles anzeigen"
+    "skillFilter": "{skill} habe ich hier eingesetzt:",
+    "start": "Scroll nach unten und lauf mit.",
+    "crossing": {
+      "title": "Über die Ostsee",
+      "text": "2014 habe ich meine Sachen gepackt und bin von Schweden nach Deutschland gezogen."
+    }
   },
   "skillYears": "{years, plural, =0 {unter einem Jahr} one {# Jahr} other {# Jahre}}",
   "language": {
@@ -68,7 +66,7 @@
       "glassesRetailer": "Brillenhändler",
       "mro": "Luftfahrt MRO",
       "gambling": "Glücksspiel (Lotterie)",
-      "agTech": "AgTech E-Commerce",
+      "agTech": "AgTech E-\u2060Commerce",
       "iotSuite": "IoT Suite für smartes Heizen",
       "parentalLeave": "Elternzeit",
       "rideSharing": "Ride-Sharing-Dienst",
@@ -170,7 +168,9 @@
     "homeLinkLabel": "Alle Erfahrungen",
     "openPage": "Auf eigener Seite öffnen",
     "projectsHeader": "Projekte",
-    "notFound": "Unter dieser Adresse gibt es keine Erfahrung."
+    "notFound": "Unter dieser Adresse gibt es keine Erfahrung.",
+    "more": "Die ganze Geschichte",
+    "close": "Schließen"
   },
   "skillsHeader": "Fähigkeiten",
   "skillCategory": {
