@@ -47,13 +47,13 @@ export const RouteBar = ({ at, here }: { at: MotionValue<number>; here: string }
   return (
     <nav
       aria-label={t(translations.nav.stations)}
-      className="absolute inset-x-0 bottom-[max(0.6rem,env(safe-area-inset-bottom))] mx-auto w-[min(100%-1rem,46rem)] rounded-2xl bg-paper px-1.5 transition-opacity delay-300 duration-500 sm:px-3 starting:opacity-0 still:hidden"
+      className="absolute inset-x-0 bottom-[max(0.6rem,env(safe-area-inset-bottom))] mx-auto w-[min(100%-1rem,46rem)] rounded-2xl bg-paper px-0.5 transition-opacity delay-300 duration-500 sm:px-3 starting:opacity-0 still:hidden"
     >
       <ul className="flex justify-between">
         {links.map(({ id, label, stations }) => {
           const current = (stations as string[]).includes(here);
           return (
-            <li key={id}>
+            <li key={id} className="min-w-[min(2.75rem,12.3cqw)] max-sm:grow">
               <Link
                 to="/$locale/walk"
                 params={{ locale }}
@@ -62,7 +62,7 @@ export const RouteBar = ({ at, here }: { at: MotionValue<number>; here: string }
                 activeProps={{}}
                 aria-current={current ? 'location' : undefined}
                 className={cn(
-                  'flex min-h-11 min-w-11 items-center justify-center text-[0.75rem] font-medium transition-colors sm:px-2.5 sm:text-[0.95rem]',
+                  'flex min-h-11 items-center justify-center text-[min(0.75rem,3.3cqw)] font-medium transition-colors sm:px-2.5 sm:text-[0.95rem]',
                   current ? 'text-accent' : 'hover:text-accent',
                 )}
               >
