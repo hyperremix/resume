@@ -1,0 +1,66 @@
+"""Fredrik's body in the pose the skeleton is tied to, and MakeHuman's clothes on it."""
+
+import numpy as np
+
+import makehuman as mh
+import skeleton as sk
+
+SHAPE = {
+    "macrodetails/caucasian-male-young": 1,
+    "macrodetails/universal-male-young-averagemuscle-averageweight": 1,
+}
+SKIN = 13380  # The vertices after these are MakeHuman's helpers
+
+
+class Person:
+    def __init__(self):
+        raw = mh.body(SHAPE)
+        self.raw = raw
+        self.floor = raw[:SKIN, 1].min()
+        self.scale = sk.HEIGHT / (raw[:SKIN, 1].max() - self.floor)
+        self.apart = self.fit(raw)
+        self.weights = sk.skin_weights(len(raw))
+        self.joints = sk.joints(self.apart)
+        self.turns = sk.at_ease(self.joints)
+        self.rest, _ = sk.place(self.joints, self.turns)
+        self.verts = self.lower(self.apart, self.weights, 1)
+
+    def fit(self, raw):
+        return sk.to_site((raw - [0, self.floor, 0]) * self.scale)
+
+    def lower(self, verts, weights, amount):
+        """Arms and legs on their way from apart (0) to at ease (1)."""
+        turns = {name: part_way(r, amount) for name, r in self.turns.items()}
+        return sk.move(verts, weights, self.joints, *sk.place(self.joints, turns))
+
+    def wear(self, path):
+        """A garment as MakeHuman puts it on him, still with arms and legs apart."""
+        worn = mh.Worn(path)
+        near = np.einsum("ijk,ij->ik", self.weights[worn.corners], np.abs(worn.weights))
+        near /= near.sum(1, keepdims=True)
+        return worn.obj, self.fit(worn.on(self.raw)), near
+
+
+def part_way(rotation, amount):
+    angle = np.degrees(np.arccos(np.clip((np.trace(rotation) - 1) / 2, -1, 1)))
+    axis = [rotation[2, 1] - rotation[1, 2], rotation[0, 2] - rotation[2, 0], rotation[1, 0] - rotation[0, 1]]
+    return sk.turn(axis, angle * amount) if angle > 1e-3 else np.eye(3)
+
+
+def pieces(obj):
+    """Which connected piece every vertex belongs to, biggest first."""
+    parent = np.arange(len(obj.verts))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for face in obj.faces:
+        for a, _ in face[1:]:
+            parent[root(a)] = root(face[0][0])
+    labels = np.array([root(i) for i in range(len(parent))])
+    names, counts = np.unique(labels, return_counts=True)
+    order = {n: i for i, n in enumerate(names[np.argsort(-counts)])}
+    return np.array([order[n] for n in labels])

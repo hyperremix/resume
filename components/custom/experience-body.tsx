@@ -4,8 +4,8 @@ import { SkillBadge } from './skill-badge';
 
 type Props = {
   experience: TExperience;
-  // h4 under an accordion row (h3), h2 on the experience's own page (h1)
-  roleHeading: 'h2' | 'h4';
+  // h4 under a row of the CV (h3), h3 in the sheet over the walk (h2), h2 on the experience's own page (h1)
+  roleHeading: 'h2' | 'h3' | 'h4';
 };
 
 export const ExperienceBody = ({

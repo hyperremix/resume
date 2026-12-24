@@ -15,7 +15,10 @@
   "nav": {
     "label": "Webbplats",
     "languages": "Språk",
-    "print": "Utskriftsversion"
+    "versions": "Andra versioner",
+    "stations": "Stationer",
+    "skills": "Färdigheter",
+    "contact": "Kontakt"
   },
   "home": {
     "me": "jag",
@@ -39,7 +42,28 @@
     "sourceCode": "Källkod på GitHub",
     "skillsLead": "Välj en färdighet för att se var jag använt den.",
     "skillFilter": "Visar var jag använt {skill}.",
-    "clearFilter": "Visa allt"
+    "clearFilter": "Visa allt",
+    "skillStops": "Här har jag använt {skill}:",
+    "choose": "Välj hur du vill se min karriär.",
+    "versions": {
+      "walk": {
+        "title": "Gå med mig",
+        "text": "Du scrollar, jag går."
+      },
+      "cv": {
+        "title": "Läs",
+        "text": "Mitt CV med anteckningar."
+      },
+      "pdf": {
+        "title": "Skriv ut",
+        "text": "Rent CV, även som PDF."
+      }
+    },
+    "start": "Scrolla ner och gå med mig.",
+    "crossing": {
+      "title": "Över Östersjön",
+      "text": "2014 packade jag mina saker och flyttade från Sverige till Tyskland."
+    }
   },
   "skillYears": "{years, plural, =0 {under ett år} one {# år} other {# år}}",
   "language": {
@@ -73,7 +97,7 @@
       "glassesRetailer": "Glasögonhandlare",
       "mro": "Flygunderhåll MRO",
       "gambling": "Spel (Lotteri)",
-      "agTech": "AgTech E-handel",
+      "agTech": "AgTech E-\u2060handel",
       "iotSuite": "IoT-svit för smart uppvärmning",
       "parentalLeave": "Föräldraledighet",
       "rideSharing": "Samåkningstjänst",
@@ -175,7 +199,9 @@
     "homeLinkLabel": "All erfarenhet",
     "openPage": "Öppna på egen sida",
     "projectsHeader": "Projekt",
-    "notFound": "Det finns ingen erfarenhet på den här adressen."
+    "notFound": "Det finns ingen erfarenhet på den här adressen.",
+    "more": "Hela historien",
+    "close": "Stäng"
   },
   "skillsHeader": "Färdigheter",
   "skillCategory": {

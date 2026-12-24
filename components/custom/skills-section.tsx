@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 import { Skill } from '@/skill/Skill';
 import { SkillCategory } from '@/skill/SkillCategory';
 import { skillConfig } from '@/skill/skillConfig';
+import { ComponentProps, ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import { experienceUsesSkill, useHighlight } from './highlight';
 
 const monthsBySkill = new Map(getSortedSkills().map(({ skill, months }) => [skill, months]));
 
@@ -19,37 +19,35 @@ const skillsByCategory = Object.values(SkillCategory)
   }))
   .filter(({ skills }) => skills.length > 0);
 
-export const SkillsSection = () => {
+type SkillState = {
+  // Picked, or about to be
+  active: boolean;
+  // Belongs to what the visitor is pointing at
+  lit?: boolean;
+  props: ComponentProps<'button'>;
+};
+
+type Props = {
+  // What to do here, or what came of it
+  lead: ReactNode;
+  stateOf: (skill: Skill) => SkillState;
+};
+
+export const SkillsSection = ({ lead, stateOf }: Props) => {
   const t = useTranslations();
-  const { pinnedSkill, clear } = useHighlight();
 
   return (
     <section aria-labelledby="skills">
-      <h2 id="skills" className="font-serif text-3xl leading-tight sm:text-4xl">
+      <h2 id="skills" className="scroll-mt-8 font-serif text-3xl leading-tight sm:text-4xl">
         {t(translations.skillsHeader)}
       </h2>
-      <p className="mt-3 max-w-prose text-muted" aria-live="polite">
-        {pinnedSkill ? (
-          <>
-            {t(translations.home.skillFilter, { skill: pinnedSkill })}{' '}
-            <button
-              type="button"
-              onClick={clear}
-              className="underline decoration-rule underline-offset-4 hover:text-ink touch:-my-3 touch:inline-flex touch:min-h-11 touch:items-center"
-            >
-              {t(translations.home.clearFilter)}
-            </button>
-          </>
-        ) : (
-          t(translations.home.skillsLead)
-        )}
-      </p>
+      {lead}
 
-      <h3 className="mt-10 font-serif text-xl">{t(translations.home.topSkillsHeader)}</h3>
+      <h3 className="mt-8 font-serif text-xl">{t(translations.home.topSkillsHeader)}</h3>
       <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
         {topSkills.map((skill) => (
           <li key={skill}>
-            <TopSkillButton skill={skill} />
+            <TopSkillButton skill={skill} {...stateOf(skill)} />
           </li>
         ))}
       </ul>
@@ -66,7 +64,7 @@ export const SkillsSection = () => {
             </dt>
             <dd className="-ml-2 flex flex-wrap gap-1 touch:gap-y-0">
               {skills.map((skill) => (
-                <SkillButton key={skill} skill={skill} />
+                <SkillButton key={skill} skill={skill} {...stateOf(skill)} />
               ))}
             </dd>
           </div>
@@ -76,18 +74,9 @@ export const SkillsSection = () => {
   );
 };
 
-const useSkillState = (skill: Skill) => {
-  const { activeSkill, hoveredExperience, skillProps } = useHighlight();
-  return {
-    active: activeSkill === skill,
-    lit: hoveredExperience ? experienceUsesSkill(hoveredExperience, skill) : false,
-    props: skillProps(skill),
-  };
-};
-
-const buttonStyle = (active: boolean, lit: boolean) =>
+const buttonStyle = ({ active, lit }: SkillState) =>
   cn(
-    'rounded-[3px] border text-left font-sans transition-colors',
+    'rounded-(--corner) border text-left font-sans transition-colors',
     active
       ? 'border-accent bg-accent-soft'
       : lit
@@ -95,17 +84,16 @@ const buttonStyle = (active: boolean, lit: boolean) =>
         : 'border-transparent hover:border-rule',
   );
 
-const SkillButton = ({ skill }: { skill: Skill }) => {
-  const { active, lit, props } = useSkillState(skill);
+const SkillButton = ({ skill, ...state }: SkillState & { skill: Skill }) => {
   const { icon } = skillConfig[skill];
 
   return (
     <button
       type="button"
-      {...props}
+      {...state.props}
       className={cn(
         'inline-flex items-center gap-1.5 px-2 py-1 text-sm touch:min-h-11 touch:min-w-11',
-        buttonStyle(active, lit),
+        buttonStyle(state),
       )}
     >
       {icon && (
@@ -118,19 +106,18 @@ const SkillButton = ({ skill }: { skill: Skill }) => {
   );
 };
 
-const TopSkillButton = ({ skill }: { skill: Skill }) => {
+const TopSkillButton = ({ skill, ...state }: SkillState & { skill: Skill }) => {
   const t = useTranslations();
-  const { active, lit, props } = useSkillState(skill);
   const { icon } = skillConfig[skill];
   const years = Math.round(getMonthsWithSkill(skill) / 12);
 
   return (
     <button
       type="button"
-      {...props}
+      {...state.props}
       className={cn(
         '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 px-2 py-2',
-        buttonStyle(active, lit),
+        buttonStyle(state),
       )}
     >
       {icon && (

@@ -39,3 +39,7 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# what figure/build.sh downloads and makes
+/figure/sources
+__pycache__/

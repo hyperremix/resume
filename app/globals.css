@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource/young-serif';
+@import '@fontsource-variable/familjen-grotesk';
 @import '@fontsource-variable/literata/opsz.css';
 @import '@fontsource-variable/literata/opsz-italic.css';
 @import '@fontsource-variable/hanken-grotesk';
@@ -7,9 +9,16 @@
 /* Touch screens get 44px hit areas; mouse and print layouts stay compact */
 @custom-variant touch (@media screen and (pointer: coarse));
 
+/* The walk: text in two columns on wide screens, and beside the scenery where the screen is low */
+@custom-variant wide (@media (min-aspect-ratio: 6/5));
+@custom-variant short (@media (min-aspect-ratio: 6/5) and (max-height: 32rem));
+
+/* No journey without scripts or on paper: the stations stack instead */
+@custom-variant still (@media (scripting: none), print);
+
 @theme inline {
-  --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
   --font-hand: 'Nothing You Could Do', cursive;
 
   --color-paper: var(--paper);
@@ -23,6 +32,33 @@
 @layer base {
   :root {
     color-scheme: light dark;
+    --serif: 'Young Serif', Georgia, serif;
+    --sans: 'Familjen Grotesk Variable', system-ui, sans-serif;
+    --corner: 0.5rem;
+    --paper: #f4f8f8;
+    --ink: #1c2a4d;
+    --muted: #55607d;
+    --rule: #ccd6dc;
+    --accent: #0f7a55;
+    --accent-soft: #d5ebe0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #141b36;
+      --ink: #eceffa;
+      --muted: #a3acc9;
+      --rule: #333d61;
+      --accent: #5fcb9f;
+      --accent-soft: #1d4640;
+    }
+  }
+
+  /* The CV and its pages: sober type and a red pen */
+  :root:has(.red-pen) {
+    --serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+    --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+    --corner: 3px;
     --paper: #f3f4f1;
     --ink: #1f2422;
     --muted: #5f6763;
@@ -31,8 +67,14 @@
     --accent-soft: #ecdfe2;
   }
 
+  .red-pen {
+    font-family: var(--serif);
+    font-optical-sizing: auto;
+    line-height: 1.6;
+  }
+
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:has(.red-pen) {
       --paper: #1b211e;
       --ink: #e7e9e4;
       --muted: #9ba39e;
@@ -47,18 +89,17 @@
   :root:has(.light-only) {
     color-scheme: light;
     --paper: #ffffff;
-    --ink: #1f2422;
-    --muted: #5f6763;
-    --rule: #d2d6d1;
-    --accent: #8c2f3f;
-    --accent-soft: #ecdfe2;
+    --ink: #1c2a4d;
+    --muted: #55607d;
+    --rule: #ccd6dc;
+    --accent: #0f7a55;
+    --accent-soft: #d5ebe0;
   }
 
   html {
-    font-family: var(--font-serif);
-    font-optical-sizing: auto;
+    font-family: var(--sans);
     font-size: 17px;
-    line-height: 1.6;
+    line-height: 1.55;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -91,5 +132,308 @@
   @page {
     size: A4;
     margin: 14mm 16mm;
+  }
+}
+
+@layer components {
+  /* The measures of the walk. The 3D world reads them from here, so the text and the scenery always line up. */
+  .walk {
+    container-type: inline-size;
+
+    /* A metre in the world; Fredrik is just over one and a half of them tall, stations are ten apart */
+    --metre: 9.2svh;
+    --scene: calc(var(--metre) * 10);
+    /* Where the road runs, and where on it he stands */
+    --ground: 83.5svh;
+    --rest: max(4.4rem, 20cqw);
+    /* How much scrolling leads to the next station */
+    --step: 85svh;
+    --pad: 1.25rem;
+    --text: calc(100cqw - 2 * var(--pad));
+    --text-top: 4rem;
+    --type: clamp(1rem, 2svh, 1.5rem);
+  }
+
+  @media (min-aspect-ratio: 6/5) {
+    .walk {
+      --metre: 13svh;
+      --rest: 30cqw;
+      --ground: 82svh;
+      --step: 100svh;
+      --pad: clamp(1.25rem, 4cqw, 4rem);
+      --text: min(100cqw - 2 * var(--pad), 54em);
+      --text-top: 10.5svh;
+    }
+  }
+
+  /* A phone on its side has no sky to spare: the text gets the left half, the walk the right */
+  @media (min-aspect-ratio: 6/5) and (max-height: 32rem) {
+    .walk {
+      --metre: 15svh;
+      --ground: 80svh;
+      --rest: 62cqw;
+      --text: 47cqw;
+      --text-top: 3rem;
+      --type: clamp(0.76rem, 3.4svh, 0.88rem);
+    }
+
+    .walk-text {
+      padding: 0.8em 1.1em 0.9em;
+      border-radius: 1.1rem;
+      background: var(--paper);
+    }
+  }
+
+  /* On the sky everything is ink: greys would drown in the colour */
+  .walk-header {
+    --muted: var(--ink);
+    --rule: color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+
+  .walk-stage {
+    background: linear-gradient(
+      var(--day),
+      color-mix(in oklab, var(--day) 58%, white) var(--ground)
+    );
+
+    @media (prefers-color-scheme: dark) {
+      background: linear-gradient(
+        color-mix(in oklab, var(--day) 7%, #0d1638),
+        color-mix(in oklab, var(--day) 10%, #2a3768) var(--ground)
+      );
+    }
+  }
+
+  .walk-text {
+    font-size: var(--type);
+  }
+
+  /* A thumb flick settles on a station instead of between two */
+  @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+    html:has(.walk) {
+      scroll-snap-type: y proximity;
+    }
+
+    .walk-stop {
+      scroll-snap-align: start;
+    }
+  }
+
+  .walk-bubble {
+    width: max-content;
+    padding: 0.5rem 0.9rem;
+    border-radius: 1.1rem;
+    background: #fffdf8;
+    color: #1c2a4d;
+    font-size: calc(var(--type) * 0.92);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: pre-line;
+
+    &::first-letter {
+      text-transform: uppercase;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 1.5rem;
+      border: 0.5rem solid transparent;
+      border-top-color: #fffdf8;
+      border-left-color: #fffdf8;
+
+      @media (scripting: none), print {
+        content: none;
+      }
+    }
+  }
+
+  /* The choice at the start of the road: three columns, the first one around him */
+  .walk-versions {
+    --side: 0.6rem;
+    /* From his feet over the edge of the road to the plates */
+    --curb: calc(var(--metre) * 0.27);
+    position: absolute;
+    top: var(--ground);
+    left: var(--side);
+    right: var(--side);
+    display: grid;
+    grid-template-columns: calc(2 * (var(--rest) - var(--side))) repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    font-size: clamp(0.8rem, 4.4cqw, min(var(--type), 1.25rem));
+    /* On a low screen the text above leaves less room for the sheets */
+    --room: calc(83.5svh - 22rem);
+  }
+
+  @media (min-aspect-ratio: 6/5) {
+    .walk-versions {
+      --column: min(22cqw, var(--metre) * 3);
+      --room: 100svh;
+      left: calc(var(--rest) - var(--column) / 2);
+      right: auto;
+      grid-template-columns: repeat(3, var(--column));
+      gap: 2cqw;
+    }
+  }
+
+  @media (min-aspect-ratio: 6/5) and (max-height: 32rem) {
+    .walk-versions {
+      --column: 14.4cqw;
+      --curb: calc(var(--metre) * 0.19);
+      gap: 0.6cqw;
+      font-size: var(--type);
+    }
+  }
+
+  .walk-version {
+    position: relative;
+    display: block;
+    height: 100%;
+    padding-top: var(--curb);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .walk-plate {
+    display: block;
+    height: 100%;
+    padding: 0.4em 0.3em 0.5em;
+    border-radius: 1rem;
+    background: var(--paper);
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 200ms,
+      color 200ms;
+
+    .walk-version:focus-visible & {
+      outline: 3px solid var(--ink);
+      outline-offset: 3px;
+    }
+
+    @media (hover: hover) {
+      .walk-version:hover & {
+        background: var(--accent);
+        color: var(--paper);
+      }
+    }
+  }
+
+  .walk-thing {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% - var(--metre) * 0.1);
+  }
+
+  .walk-stand {
+    --sheet: min(100% - 0.4rem, var(--metre) * 2.1, var(--room) / 1.414);
+    display: grid;
+    justify-items: center;
+
+    /* The block, and its shadow on the road */
+    &::after {
+      content: '';
+      position: relative;
+      grid-area: 1 / 1;
+      place-self: end center;
+      width: calc(var(--sheet) * 0.62);
+      height: calc(var(--metre) * 0.26);
+      border-radius: calc(var(--metre) * 0.05);
+      background: linear-gradient(#f0cf9c, #dcae74 30%, #c8965c);
+      box-shadow: calc(var(--metre) * 0.14) calc(var(--metre) * 0.03) calc(var(--metre) * 0.12)
+        rgb(40 30 40 / 40%);
+    }
+  }
+
+  .walk-sheet {
+    position: relative;
+    grid-area: 1 / 1;
+    width: var(--sheet);
+    aspect-ratio: 1 / 1.414;
+    margin-bottom: calc(var(--metre) * 0.12);
+    container-type: inline-size;
+    box-shadow: 0 0.2rem 0.9rem rgb(20 24 40 / 28%);
+    transform-origin: 50% 100%;
+    transition: transform 300ms cubic-bezier(0.3, 1.8, 0.5, 1);
+
+    @media (hover: hover) {
+      .walk-version:hover & {
+        transform: translateY(-3%) rotate(-1.5deg);
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      filter: brightness(0.86);
+    }
+  }
+
+  /* Without the world there is no road to stand on: only the plates are left */
+  @media (scripting: none), print {
+    .walk-versions {
+      position: static;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 0 var(--pad) 2.5rem;
+    }
+
+    .walk-version {
+      padding: 0;
+    }
+
+    .walk-thing {
+      display: none;
+    }
+  }
+
+  .walk-button {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: #0f7a55;
+    color: #fff;
+    font-weight: 600;
+
+    &:hover {
+      background: #0a5a3e;
+    }
+  }
+
+  .walk-dialog {
+    margin: auto;
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: min(48rem, calc(100dvh - 1.5rem));
+    border-radius: 1.25rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 1rem;
+
+    &::backdrop {
+      background: rgb(12 18 48 / 55%);
+    }
+  }
+
+  html:has(.walk-dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* A sheet from the road grows into the page it stands for */
+:root:active-view-transition-type(unfold) {
+  &::view-transition-old(root) {
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    animation: unfold 550ms cubic-bezier(0.3, 0.7, 0.1, 1);
+    transform-origin: 0 0;
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: translate(var(--sheet-at)) scale(var(--sheet-scale));
+    clip-path: inset(var(--sheet-cut));
   }
 }

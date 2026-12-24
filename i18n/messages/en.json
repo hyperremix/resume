@@ -15,7 +15,10 @@
   "nav": {
     "label": "Site",
     "languages": "Language",
-    "print": "Print version"
+    "versions": "Other versions",
+    "stations": "Stations",
+    "skills": "Skills",
+    "contact": "Contact"
   },
   "home": {
     "me": "me",
@@ -39,7 +42,28 @@
     "sourceCode": "Source on GitHub",
     "skillsLead": "Pick a skill to see where I used it.",
     "skillFilter": "Showing where I used {skill}.",
-    "clearFilter": "Show everything"
+    "clearFilter": "Show everything",
+    "skillStops": "I used {skill} here:",
+    "choose": "Pick how you want to see my career.",
+    "versions": {
+      "walk": {
+        "title": "Walk with me",
+        "text": "You scroll, I walk."
+      },
+      "cv": {
+        "title": "Read it",
+        "text": "My CV and my notes on it."
+      },
+      "pdf": {
+        "title": "Print it",
+        "text": "No notes, also as a PDF."
+      }
+    },
+    "start": "Scroll down and walk with me.",
+    "crossing": {
+      "title": "Across the Baltic",
+      "text": "In 2014 I packed up and moved from Sweden to Germany."
+    }
   },
   "skillYears": "{years, plural, =0 {under a year} one {# year} other {# years}}",
   "language": {
@@ -73,7 +97,7 @@
       "glassesRetailer": "Glasses Retailer",
       "mro": "Aviation MRO",
       "gambling": "Gambling (Lottery)",
-      "agTech": "AgTech E-Commerce",
+      "agTech": "AgTech E-\u2060Commerce",
       "iotSuite": "IoT Suite for Smart Heating",
       "parentalLeave": "Parental Leave",
       "rideSharing": "Ride Sharing Service",
@@ -175,7 +199,9 @@
     "homeLinkLabel": "All experience",
     "openPage": "Open on its own page",
     "projectsHeader": "Projects",
-    "notFound": "There is no experience at this address."
+    "notFound": "There is no experience at this address.",
+    "more": "The full story",
+    "close": "Close"
   },
   "skillsHeader": "Skills",
   "skillCategory": {

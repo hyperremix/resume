@@ -1,6 +1,7 @@
-import { Board } from '@/components/custom/movable';
+import { CvSkills } from '@/components/custom/cv-skills';
 import { ExperienceList } from '@/components/custom/experience-list';
 import { HighlightProvider } from '@/components/custom/highlight';
+import { Board } from '@/components/custom/movable';
 import { Handwriting, Tick, Underline } from '@/components/custom/pen';
 import {
   BoardNote,
@@ -11,7 +12,6 @@ import {
 } from '@/components/custom/scraps';
 import { SiteFooter } from '@/components/custom/site-footer';
 import { SiteHeader } from '@/components/custom/site-header';
-import { SkillsSection } from '@/components/custom/skills-section';
 import { experiences } from '@/experience';
 import { translations } from '@/i18n';
 import { cn } from '@/lib/utils';
@@ -21,15 +21,16 @@ import { useInView } from 'motion/react';
 import { useRef } from 'react';
 import { useTranslations } from 'use-intl';
 
-export const Route = createFileRoute('/$locale/')({
-  component: Home,
+export const Route = createFileRoute('/$locale/cv')({
+  component: Cv,
 });
 
-function Home() {
+// The CV on one page, with his notes in red pen
+function Cv() {
   const t = useTranslations();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-8">
+    <div className="red-pen mx-auto max-w-6xl px-5 sm:px-8">
       <SiteHeader />
 
       <HighlightProvider>
@@ -99,7 +100,7 @@ function Home() {
           </section>
 
           <div className="mt-24">
-            <SkillsSection />
+            <CvSkills />
           </div>
           <Signature />
         </main>
