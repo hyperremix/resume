@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.walk-check/
 
 # tanstack start / nitro
 /.output/

@@ -81,5 +81,6 @@ Run these from the repository root:
 1. `bun run ts:check`
 2. `bun run lint`
 3. `bun run build`
+4. `bun run check:walk`, if the change can be seen on the walk. It fails on mistakes the walk has had before. Look at the pictures it leaves in `.walk-check/` as well: it does not judge how they look. It needs a graphics card, and once a browser: `bunx playwright-core install chromium`.
 
-There is no test suite. If any command fails, fix the issue and re-run from the failing step onward.
+There is no other test suite. If any command fails, fix the issue and re-run from the failing step onward.

@@ -9,6 +9,7 @@
     "start": "node .output/server/index.mjs",
     "ts:check": "tsc --noEmit",
     "lint": "eslint .",
+    "check:walk": "vite build && node scripts/check-walk.ts",
     "prepare": "husky"
   },
   "dependencies": {
@@ -43,6 +44,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.4.0",
     "nitro": "^3.0.260903-beta",
+    "playwright-core": "1.66.0",
     "prettier": "^3.8.1",
     "tailwindcss": "^4.2.1",
     "typescript": "^5.9.3",
