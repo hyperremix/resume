@@ -12,6 +12,7 @@ export const MroExperience: TExperience = {
   icon: <Airplane />,
   companyDescription: translations.experience.companyDescription.mro,
   projectDescription: translations.experience.projectDescription.mro,
+  summary: translations.experience.summary.mro,
   roles: [
     {
       title: translations.experience.role.fullStackDeveloper,

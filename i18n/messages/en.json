@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "description": "Fredrik Pettersson, software generalist and Head of Engineering at Tchibo in Hamburg. Experience, skills and contact.",
+    "description": "Fredrik Pettersson, Head of Engineering at Tchibo in Hamburg and software generalist. Experience, skills and contact.",
     "cvTitle": "CV",
     "pdfTitle": "CV to print",
     "previewAlt": "Fredrik as a 3D figure on a road, next to two CVs: one with notes in red pen, one to print."
   },
   "name": "Fredrik Pettersson",
   "headline": "I have done <mark>most jobs</mark> in software. Today I lead the people doing them.",
-  "role": "Software generalist, Head of Engineering at Tchibo",
+  "role": "Head of Engineering at Tchibo, software generalist",
   "elevatorPitch": "I have built software professionally since 2012, as a developer, architect, tech lead, product owner and engineering manager, most of it as a consultant with Netlight. Today I lead engineering teams at Tchibo and help bring AI into how every engineering team there works. I do my best work in fast-moving teams with clear priorities, and I pass on what I learn whenever I can.",
   "profilePictureAriaLabel": "Portrait of Fredrik Pettersson",
   "locationLabel": "Hamburg, Germany",
@@ -135,6 +135,11 @@
       "rideSharing": "Multi-tenant capabilities in the user module, which handles registration, login and profile management, delivered into a live system.",
       "netlight": "Consultant to clients, mentor to colleagues and driver of digital transformation, whatever the tech stack, team setup or company size.",
       "tchibo": "Leading 23 people in three webshop teams, and working on how far we can trust code written with AI."
+    },
+    "summary": {
+      "brainware": "I introduced Git and built a GUI for our tools, now used across the company.",
+      "glassesRetailer": "As technical team lead I got the in-store system ready for several countries.",
+      "mro": "In the Developer Experience team I introduced Helm and easy tests with Cypress."
     },
     "note": {
       "axis": "see Aviation MRO,\nfour years later",

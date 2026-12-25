@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "description": "Fredrik Pettersson, mjukvarugeneralist och Head of Engineering på Tchibo i Hamburg. Erfarenhet, färdigheter och kontakt.",
+    "description": "Fredrik Pettersson, Head of Engineering på Tchibo i Hamburg och mjukvarugeneralist. Erfarenhet, färdigheter och kontakt.",
     "cvTitle": "CV",
     "pdfTitle": "CV för utskrift",
     "previewAlt": "Fredrik som 3D-figur på en väg, bredvid två CV: ett med anteckningar i rött, ett för utskrift."
   },
   "name": "Fredrik Pettersson",
   "headline": "Jag har haft <mark>de flesta jobben</mark> inom mjukvara. I\u00a0dag leder jag dem som gör dem.",
-  "role": "Mjukvarugeneralist, Head of Engineering på Tchibo",
+  "role": "Head of Engineering på Tchibo, mjukvarugeneralist",
   "elevatorPitch": "Jag har byggt mjukvara professionellt sedan 2012, som utvecklare, arkitekt, tech lead, produktägare och engineering manager, mestadels som konsult på Netlight. I dag leder jag engineering-team på Tchibo och hjälper till att föra in AI i hur alla engineering-team där arbetar. Jag jobbar bäst i snabba team med tydliga prioriteringar, och det jag lär mig för jag vidare när jag kan.",
   "profilePictureAriaLabel": "Porträtt av Fredrik Pettersson",
   "locationLabel": "Hamburg, Tyskland",
@@ -135,6 +135,11 @@
       "rideSharing": "Stöd för flera hyresgäster i användarmodulen för registrering, inloggning och profilhantering, levererat i ett system i drift.",
       "netlight": "Konsult för kunder, mentor för kollegor och drivkraft för digital transformation oavsett teknik, teamuppsättning eller företagsstorlek.",
       "tchibo": "Leder 23 personer i tre webbshopsteam och arbetar med hur långt vi kan lita på kod som skrivs med AI."
+    },
+    "summary": {
+      "brainware": "Jag införde Git och byggde ett gränssnitt som idag används i hela företaget.",
+      "glassesRetailer": "Som teknisk teamledare förberedde jag butikssystemet för flera länder.",
+      "mro": "I teamet Developer Experience införde jag Helm och enkla tester med Cypress."
     },
     "note": {
       "axis": "se Flygunderhåll MRO,\nfyra år senare",

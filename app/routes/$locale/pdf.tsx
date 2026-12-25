@@ -1,5 +1,5 @@
 import { ContactList } from '@/components/custom/contact-list';
-import { PeriodDetail } from '@/components/custom/period';
+import { MonthRange } from '@/components/custom/period';
 import { ProfilePicture } from '@/components/custom/profile-picture';
 import { experiences, getMonthsWithSkill, topSkills } from '@/experience';
 import { LundUniversityExperience } from '@/experience/experiences/LundUniversityExperience';
@@ -58,11 +58,11 @@ function Pdf() {
           className="flex flex-wrap gap-x-5 gap-y-1 border-b border-rule py-3 text-xs"
         />
 
-        {/* A floated sidebar rather than a grid: WebKit pushes a grid taller than a page onto a fresh page */}
-        <div className="mt-6 flow-root">
-          <aside className="sm:float-left sm:w-[44mm]">
+        <div className="mt-5 grid gap-x-10 gap-y-5 sm:grid-cols-[2fr_1fr]">
+          <section>
             <PdfHeading>{t(translations.pdf.topSkillsHeader)}</PdfHeading>
-            <ul className="mt-2 flex flex-col gap-1.5 font-sans text-sm">
+            {/* From tablet width in two columns: leading people first, then technology */}
+            <ul className="mt-2 grid gap-x-6 gap-y-1 font-sans text-sm sm:grid-flow-col sm:grid-rows-5">
               {topSkills.map((skill) => (
                 <li key={skill} className="flex items-center gap-2">
                   {skillConfig[skill].icon && (
@@ -81,33 +81,32 @@ function Pdf() {
                 </li>
               ))}
             </ul>
+          </section>
 
-            <PdfHeading className="mt-6">{t(translations.pdf.languagesHeader)}</PdfHeading>
-            <ul className="mt-2 flex flex-col gap-1.5 font-sans text-sm">
+          <section>
+            <PdfHeading>{t(translations.pdf.languagesHeader)}</PdfHeading>
+            <ul className="mt-2 flex flex-col gap-1 font-sans text-sm">
               {Object.entries(languages).map(([key, { icon, name, level }]) => (
                 <li key={key} className="flex items-start gap-2">
                   <span aria-hidden className="mt-1 flex shrink-0">
                     {icon}
                   </span>
                   <span>
-                    {t(name)}
-                    <span className="block text-muted">{t(level)}</span>
+                    {t(name)} <span className="text-muted">{t(level)}</span>
                   </span>
                 </li>
               ))}
             </ul>
-          </aside>
-
-          <div className="mt-6 sm:mt-0 sm:ml-[calc(44mm+2rem)]">
-            <PdfHeading>{t(translations.pdf.experiencesHeader)}</PdfHeading>
-            {workExperiences.map((experience) => (
-              <PdfExperience key={experience.slug} experience={experience} />
-            ))}
-
-            <PdfHeading className="mt-8">{t(translations.pdf.educationHeader)}</PdfHeading>
-            <PdfExperience experience={LundUniversityExperience} />
-          </div>
+          </section>
         </div>
+
+        <PdfHeading className="mt-4">{t(translations.pdf.experiencesHeader)}</PdfHeading>
+        {workExperiences.map((experience) => (
+          <PdfExperience key={experience.slug} experience={experience} />
+        ))}
+
+        <PdfHeading className="mt-4">{t(translations.pdf.educationHeader)}</PdfHeading>
+        <PdfExperience experience={LundUniversityExperience} />
       </main>
     </div>
   );
@@ -118,51 +117,52 @@ const PdfHeading = ({ className, children }: { className?: string; children: str
 );
 
 const PdfExperience = ({
-  experience: {
-    title,
-    icon,
-    from,
-    to,
-    roles,
-    companyDescription,
-    projectDescription,
-    skills,
-    subExperiences,
-  },
+  experience: { title, icon, from, to, roles, projectDescription, summary, subExperiences },
   nested = false,
 }: {
   experience: TExperience;
   nested?: boolean;
 }) => {
   const t = useTranslations();
+  const details = roles?.flatMap((role) => role.description ?? []) ?? [];
+  // The line about an employer says the same as the details, the one about a project does not
+  const withProject = nested || !details.length;
 
   return (
-    <article className={cn('mt-4', nested && 'ml-3 border-l border-rule pl-4')}>
+    <article
+      className={cn(summary ? 'mt-2' : 'mt-2.5', nested && 'ml-3 border-l border-rule pl-4')}
+    >
       {/* Keep the heading with its first lines when a page breaks */}
-      <div className="break-inside-avoid break-after-avoid">
-        <h3 className="flex items-center gap-2 font-serif text-base font-medium">
-          {icon && (
-            <span aria-hidden className="flex shrink-0">
-              {icon}
-            </span>
+      <div className={cn('break-inside-avoid', details.length && 'break-after-avoid')}>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <h3 className="flex w-full items-baseline gap-2 font-serif text-base font-medium sm:w-auto">
+            {icon && (
+              <span aria-hidden className="flex shrink-0 self-center">
+                {icon}
+              </span>
+            )}
+            {t(title)}
+          </h3>
+          {roles && (
+            <p className="font-sans text-xs text-muted">
+              {roles.map((role) => t(role.title)).join(', ')}
+            </p>
           )}
-          {t(title)}
-        </h3>
-        <p className="font-sans text-xs text-muted tabular-nums">
-          {roles && <>{roles.map((role) => t(role.title)).join(', ')}, </>}
-          <PeriodDetail from={from} to={to} />
-        </p>
-        {projectDescription && <p className="mt-1.5 text-sm">{t(projectDescription)}</p>}
+          <p className="font-sans text-xs text-muted tabular-nums sm:ml-auto">
+            <MonthRange from={from} to={to} />
+          </p>
+        </div>
+        {summary && <p className="mt-0.5 text-xs">{t(summary)}</p>}
+        {!summary && withProject && projectDescription && (
+          <p className="mt-1 text-sm">{t(projectDescription)}</p>
+        )}
       </div>
-      {companyDescription && <p className="mt-1.5 text-xs text-muted">{t(companyDescription)}</p>}
-      {roles?.map((role) =>
-        role.description?.map((paragraph) => (
-          <p key={paragraph} className="mt-1.5 text-xs leading-relaxed">
+      {!summary &&
+        details.map((paragraph) => (
+          <p key={paragraph} className="mt-1 text-xs leading-normal">
             {t(paragraph)}
           </p>
-        )),
-      )}
-      {skills && <p className="mt-1.5 font-sans text-xs text-muted">{skills.join(', ')}</p>}
+        ))}
       {subExperiences?.map((sub) => (
         <PdfExperience key={sub.slug} experience={sub} nested />
       ))}

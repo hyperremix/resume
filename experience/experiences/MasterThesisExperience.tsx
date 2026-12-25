@@ -12,6 +12,7 @@ export const MasterThesisExperience: TExperience = {
   icon: <Axis />,
   companyDescription: translations.experience.companyDescription.axis,
   projectDescription: translations.experience.projectDescription.axis,
+  summary: translations.experience.projectDescription.axis,
   roles: [
     {
       title: translations.experience.role.masterThesisStudent,

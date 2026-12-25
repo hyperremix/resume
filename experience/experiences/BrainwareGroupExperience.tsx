@@ -12,6 +12,7 @@ export const BrainwareGroupExperience: TExperience = {
   icon: <BrainwareGroup />,
   companyDescription: translations.experience.companyDescription.brainware,
   projectDescription: translations.experience.projectDescription.brainware,
+  summary: translations.experience.summary.brainware,
   roles: [
     {
       title: translations.experience.role.developer,

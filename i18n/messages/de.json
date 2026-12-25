@@ -1,13 +1,13 @@
 {
   "metadata": {
-    "description": "Fredrik Pettersson, Software-Generalist und Head of Engineering bei Tchibo in Hamburg. Erfahrung, Fähigkeiten und Kontakt.",
+    "description": "Fredrik Pettersson, Head of Engineering bei Tchibo in Hamburg und Software-Generalist. Erfahrung, Fähigkeiten und Kontakt.",
     "cvTitle": "Lebenslauf",
     "pdfTitle": "Lebenslauf zum Drucken",
     "previewAlt": "Fredrik als 3D-Figur auf einem Weg, neben zwei Lebensläufen: einer mit Notizen in Rot, einer zum Drucken."
   },
   "name": "Fredrik Pettersson",
   "headline": "Ich habe <mark>die meisten Jobs</mark> in der Softwareentwicklung selbst gemacht. Heute führe ich die Menschen, die sie\u00a0machen.",
-  "role": "Software-Generalist, Head of Engineering bei Tchibo",
+  "role": "Head of Engineering bei Tchibo, Software-Generalist",
   "elevatorPitch": "Seit 2012 entwickle ich beruflich Software: als Entwickler, Architekt, Tech Lead, Product Owner und Engineering Manager, die meiste Zeit als Berater bei Netlight. Heute führe ich Engineering-Teams bei Tchibo und helfe dabei, KI in die Arbeit aller Engineering-Teams dort zu bringen. Am besten arbeite ich in schnellen Teams mit klaren Prioritäten, und was ich lerne, gebe ich weiter, wo ich kann.",
   "profilePictureAriaLabel": "Porträt von Fredrik Pettersson",
   "locationLabel": "Hamburg, Deutschland",
@@ -135,6 +135,11 @@
       "rideSharing": "Mandantenfähigkeit im Benutzermodul für Registrierung, Anmeldung und Profilverwaltung, ausgeliefert in ein laufendes System.",
       "netlight": "Berater für Kunden, Mentor für Kollegen und Treiber der digitalen Transformation, unabhängig von Technologie, Teamzusammensetzung oder Unternehmensgröße.",
       "tchibo": "Führung von 23 Menschen in drei Webshop-Teams und Arbeit an der Frage, wie weit wir mit KI geschriebenem Code vertrauen können."
+    },
+    "summary": {
+      "brainware": "Ich führte Git ein und baute eine Oberfläche, die heute unternehmensweit genutzt wird.",
+      "glassesRetailer": "Als technischer Teamlead bereitete ich das Filialsystem auf mehrere Länder vor.",
+      "mro": "Im Team Developer Experience führte ich Helm und einfache Tests mit Cypress ein."
     },
     "note": {
       "axis": "siehe Luftfahrt MRO,\nvier Jahre später",

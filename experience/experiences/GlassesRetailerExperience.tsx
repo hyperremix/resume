@@ -12,6 +12,7 @@ export const GlassesRetailerExperience: TExperience = {
   icon: <Glasses />,
   companyDescription: translations.experience.companyDescription.glassesRetailer,
   projectDescription: translations.experience.projectDescription.glassesRetailer,
+  summary: translations.experience.summary.glassesRetailer,
   roles: [
     {
       title: translations.experience.role.fullStackDeveloperAndArchitect,

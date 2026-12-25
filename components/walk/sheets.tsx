@@ -1,8 +1,9 @@
 import { Handwriting } from '@/components/custom/pen';
 import { MonthRange } from '@/components/custom/period';
 import { ProfilePicture } from '@/components/custom/profile-picture';
-import { experiences, topSkills } from '@/experience';
+import { experiences, experiencesWithPage, topSkills } from '@/experience';
 import { translations } from '@/i18n';
+import { languages } from '@/language/languages';
 import { useTranslations } from 'use-intl';
 
 // The CV and its printout in miniature. Everything on a sheet is measured in its width, so it stays the same picture
@@ -86,39 +87,51 @@ export const PrintSheet = () => {
           </div>
           <ProfilePicture size={20} className="size-[16cqw]" />
         </div>
-        <div className="mt-[4cqw] flex gap-[4cqw]">
-          <div className="w-[26cqw] shrink-0">
-            <p className="border-b-[0.4cqw] border-rule pb-[1cqw] font-serif text-[3.1cqw] leading-tight">
-              {t(translations.pdf.topSkillsHeader)}
-            </p>
-            <ul className="mt-[1.6cqw] text-[2.7cqw] leading-tight">
+        <div className="mt-[3cqw] grid grid-cols-[2fr_1fr] gap-x-[5cqw]">
+          <div>
+            <SheetHeading>{t(translations.pdf.topSkillsHeader)}</SheetHeading>
+            <ul className="mt-[1.2cqw] grid grid-flow-col grid-rows-5 text-[2.5cqw] leading-[1.5]">
               {topSkills.map((skill) => (
-                <li key={skill} className="py-[0.25em]">
-                  {skill}
-                </li>
+                <li key={skill}>{skill}</li>
               ))}
             </ul>
           </div>
           <div>
-            <p className="border-b-[0.4cqw] border-rule pb-[1cqw] font-serif text-[3.1cqw] leading-tight">
-              {t(translations.pdf.experiencesHeader)}
-            </p>
-            {experiences.slice(0, 3).map(({ slug, title, from, to, projectDescription, roles }) => (
-              <div key={slug} className="mt-[2.4cqw]">
-                <p className="font-serif text-[3.6cqw] leading-tight">{t(title)}</p>
-                <p className="text-[2.3cqw] leading-[1.5] text-muted">
-                  <MonthRange from={from} to={to} />
-                </p>
+            <SheetHeading>{t(translations.pdf.languagesHeader)}</SheetHeading>
+            <ul className="mt-[1.2cqw] text-[2.5cqw] leading-[1.5]">
+              {Object.entries(languages).map(([key, { name }]) => (
+                <li key={key}>{t(name)}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="mt-[3cqw]">
+          <SheetHeading>{t(translations.pdf.experiencesHeader)}</SheetHeading>
+          {experiencesWithPage
+            .slice(0, 6)
+            .map(({ slug, title, from, to, projectDescription, roles }) => (
+              <div key={slug} className="mt-[2.2cqw]">
+                <div className="flex items-baseline justify-between">
+                  <p className="font-serif text-[3.4cqw] leading-tight">{t(title)}</p>
+                  <p className="text-[2.3cqw] text-muted">
+                    <MonthRange from={from} to={to} />
+                  </p>
+                </div>
                 <p className="line-clamp-6 text-[2.4cqw] leading-[1.45]">
-                  {[projectDescription, ...(roles?.[0]?.description ?? [])]
+                  {(roles?.[0]?.description ?? [projectDescription])
                     .map((paragraph) => paragraph && t(paragraph))
                     .join(' ')}
                 </p>
               </div>
             ))}
-          </div>
         </div>
       </div>
     </div>
   );
 };
+
+const SheetHeading = ({ children }: { children: string }) => (
+  <p className="border-b-[0.4cqw] border-rule pb-[0.8cqw] font-serif text-[3.1cqw] leading-tight">
+    {children}
+  </p>
+);

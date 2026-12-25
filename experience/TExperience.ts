@@ -15,6 +15,8 @@ export type TExperience = {
   roles?: TRole[];
   companyDescription?: string;
   projectDescription?: string;
+  // One line that stands for all the texts in the printout. For what was before 2020, to keep it short
+  summary?: string;
   skills?: Skill[];
   // When the skills came into it, if that was later than the experience itself
   skillsFrom?: string;

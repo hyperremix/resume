@@ -12,6 +12,7 @@ export const Cdon2013Experience: TExperience = {
   icon: <CdonIcon />,
   companyDescription: translations.experience.companyDescription.CDON,
   projectDescription: translations.experience.projectDescription.CDON2013,
+  summary: translations.experience.projectDescription.CDON2013,
   roles: [
     {
       title: translations.experience.role.developer,
