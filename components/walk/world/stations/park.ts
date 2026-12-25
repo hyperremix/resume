@@ -1,5 +1,5 @@
 import { Group, Mesh, MeshStandardMaterial, Shape } from 'three';
-import { Model } from '../kit';
+import { Model, ramp } from '../kit';
 import { paint } from '../palette';
 import { HANDLE, PRAM_STATION, pramAt } from '../rides';
 import { bush, pane, roundTree } from '../scenery';
@@ -234,6 +234,8 @@ export const park: StationModel = ({ model, glass }) => {
       pushed.position.set(x, y, z);
       pushed.rotation.y = heads;
       for (const wheel of wheels) wheel.rotation.z = -x / 0.2;
+      // Pulled up out of sight when he leaves, or it would hang across the text of the next station
+      mobile.position.y = ramp(t, 0.3, 0.6) * 7.5;
       moon.rotation.y = Math.sin(t * 5) * 0.5;
       stars.forEach((mesh, i) => (mesh.rotation.y = t * 6 + i));
     },
