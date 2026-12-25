@@ -44,12 +44,7 @@ const BESIDE = { far: 0.54, around: [1.35, 0.55] };
 const [LEGS, ARMS] = [0.52, 0.56];
 
 const grown = (at: number) => {
-  const next = clamp(
-    AGES.findIndex((age) => age.at > at),
-    1,
-    AGES.length - 1,
-  );
-  const [from, to] = at > AGES[2].at ? [AGES[1], AGES[2]] : [AGES[next - 1], AGES[next]];
+  const [from, to] = at < AGES[1].at ? AGES : AGES.slice(1);
   const t = clamp((at - from.at) / (to.at - from.at));
   return { size: mix(from.size, to.size, t), head: mix(from.head, to.head, t) };
 };
