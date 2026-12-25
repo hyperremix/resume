@@ -38,7 +38,9 @@ function Stage() {
                 {t(translations.nav.contact)}
               </h2>
               <div className="mt-5 grid gap-x-16 gap-y-8 lg:grid-cols-[1.4fr_1fr]">
-                <p className="max-w-prose sm:text-lg">{t(translations.elevatorPitch)}</p>
+                <p className="max-w-prose text-pretty sm:text-lg">
+                  {t(translations.elevatorPitch)}
+                </p>
                 <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 sm:self-start">
                   <ContactList
                     links={socialMediaLinks}

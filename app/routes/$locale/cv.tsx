@@ -63,7 +63,7 @@ function Cv() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 max-w-prose leading-relaxed sm:mt-7 sm:text-lg">
+              <p className="mt-6 max-w-prose text-pretty leading-relaxed sm:mt-7 sm:text-lg">
                 {t(translations.elevatorPitch)}
               </p>
             </div>

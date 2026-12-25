@@ -46,7 +46,7 @@ function Pdf() {
           <div>
             <h1 className="font-serif text-3xl leading-tight">{t(translations.name)}</h1>
             <p className="mt-1 font-sans text-sm text-muted">{t(translations.role)}</p>
-            <p className="mt-3 max-w-prose text-sm leading-relaxed">
+            <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed">
               {t(translations.elevatorPitch)}
             </p>
           </div>
