@@ -6,6 +6,13 @@
 @import '@fontsource-variable/hanken-grotesk';
 @import '@fontsource/nothing-you-could-do/latin-400.css';
 
+/* Georgia as wide as Literata, so the CV does not move when Literata has loaded */
+@font-face {
+  font-family: 'Georgia for Literata';
+  src: local('Georgia');
+  size-adjust: 106.6%;
+}
+
 /* Touch screens get 44px hit areas; mouse and print layouts stay compact */
 @custom-variant touch (@media screen and (pointer: coarse));
 
@@ -56,7 +63,7 @@
 
   /* The CV and its pages: sober type and a red pen */
   :root:has(.red-pen) {
-    --serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+    --serif: 'Literata Variable', 'Georgia for Literata', Georgia, 'Times New Roman', serif;
     --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
     --corner: 3px;
     --paper: #f3f4f1;
