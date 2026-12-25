@@ -134,7 +134,7 @@
       "iotSuite": "Digitalisering av fastighetsbranschen genom en IoT-svit som gör uppvärmning klimatvänlig, bekväm och ekonomisk för hyresgäster och hyresvärdar.",
       "rideSharing": "Stöd för flera hyresgäster i användarmodulen för registrering, inloggning och profilhantering, levererat i ett system i drift.",
       "netlight": "Konsult för kunder, mentor för kollegor och drivkraft för digital transformation oavsett teknik, teamuppsättning eller företagsstorlek.",
-      "tchibo": "Leder webbshoppens ingenjörer, styr de tekniska initiativ som håller plattformen skalbar och tillförlitlig och bidrar till AI-transformationen i hela engineering-organisationen."
+      "tchibo": "Leder 23 personer i tre webbshopsteam och arbetar med hur långt vi kan lita på kod som skrivs med AI."
     },
     "note": {
       "axis": "se Flygunderhåll MRO,\nfyra år senare",
@@ -194,9 +194,9 @@
       },
       "rideSharing": "Vid sidan av det vanliga utvecklingsarbetet rådgav och coachade jag teamet i observerbarhet, testautomatisering och continuous delivery.",
       "tchibo": {
-        "0": "Som Head of Engineering leder och utvecklar jag ingenjörerna i teamen Customer Account, Customer Growth och Product Presentation. Jag ansvarar för utveckling, mentorskap och ledning av mina direktrapporterande och för att vår engineering-praxis stödjer leveransen av nyckelfunktioner.",
-        "1": "Utöver mina tre team äger jag övergripande tekniska frågor i hela det digitala ekosystemet: jag styr arkitekturbeslut över avdelningsgränserna, säkerställer mikrotjänstlandskapets långsiktiga skalbarhet och knyter teknisk excellens till affärsmålen.",
-        "2": "Jag ingår också i kärnteamet som driver AI-transformationen och AI-enablement över alla engineering-avdelningar på Tchibo: vi arbetar fram hur AI förändrar sättet vi bygger och driver mjukvara på och hjälper varje team att använda den i det dagliga arbetet."
+        "0": "Jag leder 23 personer i tre team: Customer Account, Customer Growth och Product Presentation. När jag började var de två. Vi delade det ena för att driva fler av våra viktiga frågor parallellt och ge ingenjörerna mer utrymme att ta ansvar och växa i senioritet.",
+        "1": "Utöver mina team styr jag arkitekturbeslut som berör flera avdelningar och ser till att våra mikrotjänster kan växa med affären.",
+        "2": "Jag ingår också i kärnteamet som för in AI i hela engineering på Tchibo. Det mesta av vår kod skrivs med AI idag, så den intressanta frågan är inte längre hur snabbt vi kan skriva den, utan hur mycket vi kan lita på den. Därför arbetar vi med kontexten och skyddsräckena för våra AI-agenter. Parallellt sätter vi upp en körmiljö i molnet och ett behörighetsramverk så att agenter kan arbeta autonomt."
       }
     },
     "homeLinkLabel": "All erfarenhet",

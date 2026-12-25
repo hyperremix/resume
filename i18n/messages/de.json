@@ -134,7 +134,7 @@
       "iotSuite": "Digitalisierung der Immobilienwirtschaft durch eine IoT-Suite, die das Heizen für Mieter und Vermieter klimafreundlich, komfortabel und wirtschaftlich macht.",
       "rideSharing": "Mandantenfähigkeit im Benutzermodul für Registrierung, Anmeldung und Profilverwaltung, ausgeliefert in ein laufendes System.",
       "netlight": "Berater für Kunden, Mentor für Kollegen und Treiber der digitalen Transformation, unabhängig von Technologie, Teamzusammensetzung oder Unternehmensgröße.",
-      "tchibo": "Führung der Webshop-Engineers, Steuerung der technischen Initiativen, die die Plattform skalierbar und zuverlässig halten, und Mitarbeit an der KI-Transformation im gesamten Engineering."
+      "tchibo": "Führung von 23 Menschen in drei Webshop-Teams und Arbeit an der Frage, wie weit wir mit KI geschriebenem Code vertrauen können."
     },
     "note": {
       "axis": "siehe Luftfahrt MRO,\nvier Jahre später",
@@ -194,9 +194,9 @@
       },
       "rideSharing": "Neben der regulären Entwicklungsarbeit habe ich das Team zu Observability, Testautomatisierung und Continuous Delivery beraten und gecoacht.",
       "tchibo": {
-        "0": "Als Head of Engineering führe und entwickle ich die Engineers in den Teams Customer Account, Customer Growth und Product Presentation. Ich verantworte Wachstum, Mentoring und Führung meiner direkten Mitarbeitenden und sorge dafür, dass die Engineering-Praxis zur Umsetzung zentraler Features passt.",
-        "1": "Über meine drei Teams hinaus verantworte ich übergreifende technische Themen im gesamten digitalen Ökosystem: Ich steuere bereichsübergreifende Architekturentscheidungen, sichere die langfristige Skalierbarkeit der Microservices-Landschaft und richte technische Exzellenz an den Geschäftszielen aus.",
-        "2": "Außerdem gehöre ich zum Kernteam, das die KI-Transformation und -Befähigung über alle Engineering-Bereiche bei Tchibo vorantreibt: Wir erarbeiten, wie KI die Art verändert, wie wir Software bauen und betreiben, und helfen jedem Team, sie im Arbeitsalltag einzusetzen."
+        "0": "Ich führe 23 Menschen in drei Teams: Customer Account, Customer Growth und Product Presentation. Als ich anfing, waren es zwei. Eines davon haben wir geteilt, um mehr wichtige Themen parallel voranzubringen und den Engineers mehr Raum zu geben, Verantwortung zu übernehmen und sich in Richtung Senior weiterzuentwickeln.",
+        "1": "Über meine Teams hinaus steuere ich Architekturentscheidungen, die mehrere Bereiche betreffen, und sorge dafür, dass unsere Microservices mit dem Geschäft mitwachsen.",
+        "2": "Außerdem gehöre ich zum Kernteam, das KI ins gesamte Engineering bei Tchibo bringt. Der Großteil unseres Codes entsteht heute mit KI. Die spannende Frage ist deshalb nicht mehr, wie schnell wir ihn schreiben, sondern wie sehr wir ihm vertrauen können. Darum arbeiten wir am Kontext und an den Leitplanken für unsere KI-Agenten. Parallel bauen wir eine Laufzeitumgebung in der Cloud und ein Berechtigungssystem auf, damit Agenten autonom arbeiten können."
       }
     },
     "homeLinkLabel": "Alle Erfahrungen",
