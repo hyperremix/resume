@@ -20,9 +20,17 @@ type Props = {
   waits: boolean;
 };
 
+// Where he does not stand on the road, his bubble hangs higher: in the van he talks through the roof, and the ferry has
+// a deck
+const HEIGHTS: Partial<Record<TStation['id'], string>> = {
+  'ride-sharing': 'bottom-[calc(100%-var(--ground)+var(--metre)*2.42)]',
+  crossing: 'bottom-[calc(100%-var(--ground)+var(--metre)*2.34+0.8rem)]',
+};
+
 export const Station = memo(({ station, index, at, here, speaks, waits }: Props) => {
   const { id, experience } = station;
   const t = useTranslations();
+  const words = id === 'crossing' ? translations.home.crossing.note : experience?.note.text;
   // The text travels with the world, what he says stays with him
   const alongside = useTransform(
     at,
@@ -67,19 +75,16 @@ export const Station = memo(({ station, index, at, here, speaks, waits }: Props)
         {experience && <Chapter experience={experience} />}
       </motion.div>
 
-      {experience && (
+      {words && (
         <motion.p
           style={{ transform: alongside }}
           className={cn(
             'walk-bubble absolute left-[calc(var(--rest)-1.4rem)] origin-[1.9rem_100%] transition-[opacity,scale] duration-200 still:static still:mt-4 still:transform-none! still:scale-100 still:opacity-100',
-            // In the van he talks through the roof
-            id === 'ride-sharing'
-              ? 'bottom-[calc(100%-var(--ground)+var(--metre)*2.42)]'
-              : 'bottom-[calc(100%-var(--ground)+var(--metre)*1.84+0.8rem)]',
+            HEIGHTS[id] ?? 'bottom-[calc(100%-var(--ground)+var(--metre)*1.84+0.8rem)]',
             speaks ? 'scale-100 opacity-100' : 'pointer-events-none scale-50 opacity-0',
           )}
         >
-          {t(experience.note.text)}
+          {t(words)}
         </motion.p>
       )}
     </section>

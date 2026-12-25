@@ -65,7 +65,8 @@
     "start": "Scroll down and walk with me.",
     "crossing": {
       "title": "Across the Baltic",
-      "text": "In 2014 I packed up and moved from Sweden to Germany."
+      "text": "In 2014 I packed up and moved from Sweden to Germany.",
+      "note": "she's from Hamburg,\nso here I go"
     }
   },
   "skillYears": "{years, plural, =0 {under a year} one {# year} other {# years}}",
@@ -142,20 +143,20 @@
       "mro": "In the Developer Experience team I introduced Helm and easy tests with Cypress."
     },
     "note": {
-      "axis": "see Aviation MRO,\nfour years later",
-      "university": "first came Java",
-      "CDON2012": "where it all started",
-      "CDON2013": "back for\na second summer",
-      "brainware": "goodbye SourceSafe,\nhello Git",
-      "glassesRetailer": "up to 80% faster\nby the end",
+      "axis": "would Go fit\nin a camera?",
+      "university": "came for a degree,\nmet my wife",
+      "CDON2012": "nothing like\nthe lectures",
+      "CDON2013": "back for more,\nmet Kanban",
+      "brainware": "I gave them Git,\nand got German",
+      "glassesRetailer": "slow: it asked\neverything twice",
       "mro": "my thesis on Go\npaid off here",
       "gambling": "turned on the lights,\nfound the bugs",
-      "agTech": "started from\nan empty repo",
-      "iotSuite": "millions of sensors,\nall of them chatty",
+      "agTech": "leaving this team\nwas hard",
+      "iotSuite": "learned to leave\nthe how to the team",
       "parentalLeave": "on call,\nnights included",
-      "rideSharing": "swapped parts\nwhile it was running",
+      "rideSharing": "back to code,\nlike riding a bike",
       "netlight": "one employer,\nsix clients",
-      "tchibo": "three teams, plus AI\nfor all of engineering"
+      "tchibo": "best feedback I get\nis about my people"
     },
     "companyDescription": {
       "axis": "Axis Communications is a Swedish manufacturer of network cameras for the physical security and video surveillance industries. The company is the market leader in this area and operates in several market segments.",

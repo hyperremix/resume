@@ -65,7 +65,8 @@
     "start": "Scroll nach unten und lauf mit.",
     "crossing": {
       "title": "Über die Ostsee",
-      "text": "2014 habe ich meine Sachen gepackt und bin von Schweden nach Deutschland gezogen."
+      "text": "2014 habe ich meine Sachen gepackt und bin von Schweden nach Deutschland gezogen.",
+      "note": "sie kommt aus Hamburg,\nalso los"
     }
   },
   "skillYears": "{years, plural, =0 {unter einem Jahr} one {# Jahr} other {# Jahre}}",
@@ -142,20 +143,20 @@
       "mro": "Im Team Developer Experience führte ich Helm und einfache Tests mit Cypress ein."
     },
     "note": {
-      "axis": "siehe Luftfahrt MRO,\nvier Jahre später",
-      "university": "zuerst kam Java",
-      "CDON2012": "hier ging alles los",
-      "CDON2013": "zurück für einen\nzweiten Sommer",
-      "brainware": "tschüss SourceSafe,\nhallo Git",
-      "glassesRetailer": "am Ende bis zu\n80 % schneller",
+      "axis": "passt Go\nin eine Kamera?",
+      "university": "kam fürs Studium,\ntraf meine Frau",
+      "CDON2012": "ganz anders\nals im Hörsaal",
+      "CDON2013": "zurück für mehr,\ntraf auf Kanban",
+      "brainware": "sie lernten Git,\nich lernte Deutsch",
+      "glassesRetailer": "so langsam, weil es\nalles doppelt fragte",
       "mro": "hier hat sich meine\nGo-Arbeit gelohnt",
       "gambling": "Licht angemacht,\nFehler gefunden",
-      "agTech": "angefangen mit\neinem leeren Repo",
-      "iotSuite": "Millionen Sensoren,\nalle gesprächig",
+      "agTech": "von diesem Team\nging ich ungern",
+      "iotSuite": "gelernt, das Wie\ndem Team zu lassen",
       "parentalLeave": "Bereitschaft,\nauch nachts",
-      "rideSharing": "Teile getauscht,\nwährend es lief",
+      "rideSharing": "wieder coden,\nwie Fahrradfahren",
       "netlight": "ein Arbeitgeber,\nsechs Kunden",
-      "tchibo": "drei Teams, dazu KI\nfürs ganze Engineering"
+      "tchibo": "das beste Feedback\ngilt meinen Leuten"
     },
     "companyDescription": {
       "axis": "Axis Communications ist ein schwedischer Hersteller von Netzwerkkameras für physische Sicherheit und Videoüberwachung. Das Unternehmen ist Marktführer in diesem Bereich und in mehreren Marktsegmenten aktiv.",

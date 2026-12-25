@@ -65,7 +65,8 @@
     "start": "Scrolla ner och gå med mig.",
     "crossing": {
       "title": "Över Östersjön",
-      "text": "2014 packade jag mina saker och flyttade från Sverige till Tyskland."
+      "text": "2014 packade jag mina saker och flyttade från Sverige till Tyskland.",
+      "note": "hon är från Hamburg,\nså nu åker jag"
     }
   },
   "skillYears": "{years, plural, =0 {under ett år} one {# år} other {# år}}",
@@ -142,20 +143,20 @@
       "mro": "I teamet Developer Experience införde jag Helm och enkla tester med Cypress."
     },
     "note": {
-      "axis": "se Flygunderhåll MRO,\nfyra år senare",
-      "university": "först kom Java",
-      "CDON2012": "här började allt",
-      "CDON2013": "tillbaka för\nen andra sommar",
-      "brainware": "hej då SourceSafe,\nhej Git",
-      "glassesRetailer": "till slut upp till\n80 % snabbare",
+      "axis": "får Go plats\ni en kamera?",
+      "university": "kom för att plugga,\nträffade min fru",
+      "CDON2012": "inte alls som\npå föreläsningarna",
+      "CDON2013": "tillbaka för mer,\nmötte Kanban",
+      "brainware": "jag lärde dem Git,\nde lärde mig tyska",
+      "glassesRetailer": "långsamt: frågade\nallt två gånger",
       "mro": "här lönade sig\nmitt exjobb om Go",
       "gambling": "tände lampan,\nhittade buggarna",
-      "agTech": "började med\nett tomt repo",
-      "iotSuite": "miljontals sensorer,\nalla pratglada",
+      "agTech": "det var svårt att\nlämna teamet",
+      "iotSuite": "lärde mig att låta\nteamet välja hur",
       "parentalLeave": "jour,\näven på natten",
-      "rideSharing": "bytte delar\nmedan det rullade",
+      "rideSharing": "tillbaka till koden,\nsom att cykla",
       "netlight": "en arbetsgivare,\nsex kunder",
-      "tchibo": "tre team, plus AI\nför hela engineering"
+      "tchibo": "bästa feedbacken\nfår mitt team"
     },
     "companyDescription": {
       "axis": "Axis Communications är en svensk tillverkare av nätverkskameror för fysisk säkerhet och videoövervakning. Företaget är marknadsledande inom området och verkar i flera marknadssegment.",
