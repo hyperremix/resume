@@ -26,14 +26,15 @@ export const findExperience = (slug?: string): TExperience | undefined =>
   experiencesWithPage.find((experience) => experience.slug === slug);
 
 export const topSkills = [
-  Skill.TypeScript,
+  Skill.EngineeringManagement,
+  Skill.TechnicalStrategy,
+  Skill.AIEnablement,
+  Skill.CoachingAndMentoring,
+  Skill.Hiring,
   Skill.React,
   Skill.Kotlin,
   Skill.SpringBoot,
-  Skill.Kubernetes,
   Skill.AWS,
-  Skill.NestJS,
-  Skill.MongoDB,
 ];
 
 export const getSortedSkills = (): { skill: Skill; months: number }[] => {
@@ -82,14 +83,16 @@ export const getMonthsBetween = (from: string, to?: string): number => {
 export const skillCovers = (skill: Skill, candidate: Skill) =>
   candidate === skill || candidate.startsWith(`${skill} `);
 
-// Months spent in experiences that list the skill or one of its sub-skills
+// Months spent in experiences that list the skill or one of its sub-skills. The projects within such
+// an experience took place in the same months, so they do not count again.
 export const getMonthsWithSkill = (skill: Skill, list: TExperience[] = experiences): number =>
   list.reduce((sum, experience) => {
     const hasSkill = (experience.skills ?? []).some((candidate) => skillCovers(skill, candidate));
     return (
       sum +
-      (hasSkill ? getMonthsBetween(experience.from, experience.to) : 0) +
-      getMonthsWithSkill(skill, experience.subExperiences ?? [])
+      (hasSkill
+        ? getMonthsBetween(experience.skillsFrom ?? experience.from, experience.to)
+        : getMonthsWithSkill(skill, experience.subExperiences ?? []))
     );
   }, 0);
 

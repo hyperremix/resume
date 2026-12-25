@@ -91,9 +91,11 @@ export const PrintSheet = () => {
             <p className="border-b-[0.4cqw] border-rule pb-[1cqw] font-serif text-[3.1cqw] leading-tight">
               {t(translations.pdf.topSkillsHeader)}
             </p>
-            <ul className="mt-[1.6cqw] text-[2.7cqw] leading-[1.75]">
+            <ul className="mt-[1.6cqw] text-[2.7cqw] leading-tight">
               {topSkills.map((skill) => (
-                <li key={skill}>{skill}</li>
+                <li key={skill} className="py-[0.25em]">
+                  {skill}
+                </li>
               ))}
             </ul>
           </div>

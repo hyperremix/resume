@@ -44,7 +44,7 @@ export const SkillsSection = ({ lead, stateOf }: Props) => {
       {lead}
 
       <h3 className="mt-8 font-serif text-xl">{t(translations.home.topSkillsHeader)}</h3>
-      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-4">
+      <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
         {topSkills.map((skill) => (
           <li key={skill}>
             <TopSkillButton skill={skill} {...stateOf(skill)} />

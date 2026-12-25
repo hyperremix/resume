@@ -52,6 +52,7 @@ import TypeScript from '@/icons/tech/typescript';
 import Vercel from '@/icons/tech/vercel';
 import Vite from '@/icons/tech/vite';
 import Vuejs from '@/icons/tech/vuejs';
+import { Compass, GraduationCap, Handshake, Sparkles, UserPlus, Users } from 'lucide-react';
 import { ReactElement } from 'react';
 import { Skill } from './Skill';
 import { SkillCategory } from './SkillCategory';
@@ -166,24 +167,36 @@ export const skillConfig: SkillConfigMap = {
   [Skill.Keycloak]: { label: Skill.Keycloak, category: SkillCategory.IAM, icon: <Keycloak /> },
   [Skill.Scrum]: { label: Skill.Scrum, category: SkillCategory.Methodologies },
   [Skill.Kanban]: { label: Skill.Kanban, category: SkillCategory.Methodologies },
-  [Skill.Hiring]: { label: Skill.Hiring, category: SkillCategory.SoftSkills },
+  [Skill.Hiring]: {
+    label: Skill.Hiring,
+    category: SkillCategory.SoftSkills,
+    icon: <UserPlus size="1em" />,
+  },
   [Skill.CoachingAndMentoring]: {
     label: Skill.CoachingAndMentoring,
     category: SkillCategory.SoftSkills,
+    icon: <GraduationCap size="1em" />,
   },
   [Skill.EngineeringManagement]: {
     label: Skill.EngineeringManagement,
     category: SkillCategory.SoftSkills,
+    icon: <Users size="1em" />,
   },
   [Skill.TechnicalStrategy]: {
     label: Skill.TechnicalStrategy,
     category: SkillCategory.SoftSkills,
+    icon: <Compass size="1em" />,
   },
   [Skill.StakeholderManagement]: {
     label: Skill.StakeholderManagement,
     category: SkillCategory.SoftSkills,
+    icon: <Handshake size="1em" />,
   },
-  [Skill.AIEnablement]: { label: Skill.AIEnablement, category: SkillCategory.SoftSkills },
+  [Skill.AIEnablement]: {
+    label: Skill.AIEnablement,
+    category: SkillCategory.SoftSkills,
+    icon: <Sparkles size="1em" />,
+  },
   [Skill.HTML]: { label: Skill.HTML, category: SkillCategory.Languages, icon: <Html /> },
   [Skill.CSS]: { label: Skill.CSS, category: SkillCategory.Languages, icon: <Css /> },
   [Skill.Go]: { category: SkillCategory.Languages, icon: <Go /> },

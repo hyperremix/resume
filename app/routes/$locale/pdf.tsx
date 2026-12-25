@@ -72,7 +72,7 @@ function Pdf() {
                   )}
                   <span>
                     {skill}{' '}
-                    <span className="text-muted">
+                    <span className="whitespace-nowrap text-muted">
                       {t(translations.skillYears, {
                         years: Math.round(getMonthsWithSkill(skill) / 12),
                       })}

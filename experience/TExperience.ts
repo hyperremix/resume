@@ -16,5 +16,7 @@ export type TExperience = {
   companyDescription?: string;
   projectDescription?: string;
   skills?: Skill[];
+  // When the skills came into it, if that was later than the experience itself
+  skillsFrom?: string;
   subExperiences?: TExperience[];
 };

@@ -30,4 +30,5 @@ export const NetlightExperience: TExperience = {
     GlassesRetailerExperience,
   ],
   skills: [Skill.CoachingAndMentoring, Skill.Hiring],
+  skillsFrom: '2019-01-01',
 };
